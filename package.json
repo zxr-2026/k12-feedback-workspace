@@ -1,0 +1,16 @@
+{
+  "name": "k12-feedback-vercel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "课堂反馈工作台 - Vercel + Supabase",
+  "scripts": {
+    "dev": "vercel dev",
+    "check": "node --check api/register.js && node --check api/login.js && node --check api/me.js && node --check api/logout.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie": "^1.0.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.16.3"
+  }
+}

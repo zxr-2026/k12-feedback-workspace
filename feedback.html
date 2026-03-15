@@ -1,0 +1,3141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课后反馈工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f9fafb;--surface:#fff;--surface2:#f3f4f6;
+  --border:#e5e7eb;--border2:#d1d5db;
+  --t1:#111827;--t2:#374151;--t3:#6b7280;--t4:#9ca3af;
+  --blue:#2563eb;--blue-bg:#eff6ff;--blue-mid:#bfdbfe;--blue-dark:#1d4ed8;
+  --teal:#0d9488;--teal-bg:#f0fdfa;--teal-mid:#99f6e4;
+  --green:#16a34a;--green-bg:#f0fdf4;
+  --amber:#d97706;--amber-bg:#fffbeb;
+  --red:#dc2626;--red-bg:#fef2f2;
+  --violet:#7c3aed;--violet-bg:#f5f3ff;--violet-mid:#ddd6fe;
+  --r:10px;--rsm:6px;--rlg:16px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shm:0 4px 16px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --shl:0 12px 40px rgba(0,0,0,.13);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--t1);font-size:14px;line-height:1.6;min-height:100vh}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── TOPBAR ── */
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:12px;position:sticky;top:0;z-index:200}
+.tl{display:flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;color:var(--t1)}
+.tl-icon{width:30px;height:30px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tsep{width:1px;height:18px;background:var(--border);margin:0 4px}
+.tsub{font-size:12px;color:var(--t3)}
+.tr{margin-left:auto;display:flex;align-items:center;gap:8px}
+.prog-wrap{display:flex;align-items:center;gap:6px}
+
+/* ── LAYOUT ── */
+.layout{max-width:1340px;margin:0 auto;padding:20px 20px;display:grid;grid-template-columns:1fr 560px;gap:18px;align-items:start}
+@media(max-width:1060px){.layout{grid-template-columns:1fr}.right-col{position:static!important}}
+
+/* ── STEP CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);box-shadow:var(--sh);margin-bottom:14px;overflow:visible;transition:box-shadow .2s,border-color .2s}
+.card:hover{box-shadow:var(--shm)}
+.card.done{border-color:var(--teal-mid)}
+.card-head{padding:13px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.snum{width:24px;height:24px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--t3);font-family:'DM Sans',sans-serif;transition:all .22s;flex-shrink:0}
+.card.done .snum{background:var(--teal);border-color:var(--teal);color:#fff}
+.card-title{font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;color:var(--t1);flex:1;letter-spacing:-.2px}
+.card-body{padding:18px 20px}
+
+/* ── FIELDS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.flabel{font-size:12px;font-weight:600;color:var(--t3);letter-spacing:.5px;text-transform:uppercase;font-family:'DM Sans',sans-serif;margin-bottom:5px;display:block}
+.flabel .req{color:var(--red);margin-left:2px}
+
+/* ── BASE INPUTS ── */
+input[type=text],textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--rsm);font-family:'Noto Sans SC',sans-serif;font-size:13.5px;color:var(--t1);background:var(--surface);outline:none;transition:border-color .14s,box-shadow .14s;-webkit-appearance:none}
+input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.11)}
+textarea{resize:vertical;line-height:1.7}
+
+/* ════════════════════════════════
+   MODERN CUSTOM SELECT
+════════════════════════════════ */
+.csel{position:relative;user-select:none}
+.csel-trigger{
+  display:flex;align-items:center;gap:8px;padding:9px 12px;
+  border:1.5px solid var(--border2);border-radius:var(--rsm);
+  background:var(--surface);cursor:pointer;min-height:40px;
+  transition:border-color .14s,box-shadow .14s;
+}
+.csel-trigger:hover:not(.disabled){border-color:var(--border)}
+.csel-trigger.open{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.11)}
+.csel-trigger.disabled{background:var(--surface2);cursor:not-allowed;opacity:.6}
+.csel-val{flex:1;font-size:13.5px;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csel-ph{color:var(--t4)}
+.csel-arr{flex-shrink:0;color:var(--t3);transition:transform .18s}
+.csel-trigger.open .csel-arr{transform:rotate(180deg)}
+.csel-dd{
+  display:none;position:fixed;z-index:9000;top:0;left:0;
+  background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r);
+  box-shadow:var(--shl);flex-direction:column;max-height:260px;overflow:hidden;
+  animation:ddIn .13s ease;
+}
+@keyframes ddIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.csel-dd.open{display:flex}
+.csel-search{padding:9px 12px;font-size:13px;border:none;outline:none;border-bottom:1px solid var(--border);background:var(--surface2);font-family:'Noto Sans SC',sans-serif;color:var(--t1)}
+.csel-search:focus{background:var(--surface);border-bottom-color:var(--blue)}
+.csel-scroll{overflow-y:auto;flex:1}
+.csel-opt{
+  display:flex;align-items:center;gap:10px;padding:9px 14px;
+  font-size:13.5px;color:var(--t1);cursor:pointer;transition:background .1s;
+}
+.csel-opt:hover{background:var(--surface2)}
+.csel-opt.sel{background:var(--blue-bg);color:var(--blue);font-weight:500}
+.csel-opt-check{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .13s}
+.csel-opt.sel .csel-opt-check{background:var(--blue);border-color:var(--blue)}
+.csel-empty{padding:20px;text-align:center;font-size:13px;color:var(--t4)}
+
+/* ════════════════════════════════
+   MODERN DATE PICKER
+════════════════════════════════ */
+.datepick{position:relative;user-select:none}
+.dp-trigger{
+  display:flex;align-items:center;gap:9px;padding:9px 12px;
+  border:1.5px solid var(--border2);border-radius:var(--rsm);
+  background:var(--surface);cursor:pointer;min-height:40px;
+  transition:border-color .14s,box-shadow .14s;
+}
+.dp-trigger:hover{border-color:var(--border)}
+.dp-trigger.open{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.11)}
+.dp-trigger-text{flex:1;font-size:13.5px;color:var(--t1)}
+.dp-trigger-text.ph{color:var(--t4)}
+.dp-clear{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--t4);transition:all .12s;flex-shrink:0}
+.dp-clear:hover{background:var(--border);color:var(--t2)}
+.dp-popup{
+  display:none;position:fixed;z-index:9000;top:0;left:0;
+  background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r);
+  box-shadow:var(--shl);width:290px;overflow:hidden;animation:ddIn .13s ease;
+}
+.dp-popup.open{display:block}
+.dp-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.dp-nav{width:28px;height:28px;border:none;background:none;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--t3);transition:all .12s}
+.dp-nav:hover{background:var(--border);color:var(--t1)}
+.dp-ym{font-size:13.5px;font-weight:600;color:var(--t1);font-family:'DM Sans',sans-serif}
+.dp-grid{padding:10px 10px 12px}
+.dp-wds{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:5px}
+.dp-wd{text-align:center;font-size:11px;font-weight:600;color:var(--t4);padding:3px 0;font-family:'DM Sans',sans-serif}
+.dp-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dp-day{height:32px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;border-radius:6px;color:var(--t2);border:none;background:none;transition:all .1s;font-family:'Noto Sans SC',sans-serif}
+.dp-day:hover:not(.dp-empty):not(.dp-sel){background:var(--surface2)}
+.dp-day.dp-other{color:var(--t4)}
+.dp-day.dp-today{color:var(--blue);font-weight:700;background:var(--blue-bg)}
+.dp-day.dp-sel{background:var(--blue);color:#fff;font-weight:600}
+.dp-day.dp-empty{cursor:default}
+.dp-ft{padding:8px 14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--surface2)}
+.dp-ft-today{font-size:12px;color:var(--blue);cursor:pointer;font-weight:600;padding:4px 8px;border-radius:4px;transition:background .1s}
+.dp-ft-today:hover{background:var(--blue-bg)}
+.dp-ft-close{font-size:12px;color:var(--t3);cursor:pointer;padding:4px 8px;border-radius:4px;transition:background .1s}
+.dp-ft-close:hover{background:var(--border)}
+
+/* ════════════════════════════════
+   HIERARCHICAL TOPIC PICKER
+════════════════════════════════ */
+.hpick{position:relative}
+.hpick-trigger{
+  min-height:40px;border:1.5px solid var(--border2);border-radius:var(--rsm);
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 8px;
+  cursor:pointer;background:var(--surface);transition:border-color .14s,box-shadow .14s;user-select:none;
+}
+.hpick-trigger:hover:not(.open){border-color:var(--border)}
+.hpick-trigger.open{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.11)}
+.hpick-ph{font-size:13px;color:var(--t4);display:flex;align-items:center;gap:5px;pointer-events:none}
+.hpick-pill{
+  display:inline-flex;align-items:center;gap:2px;padding:2px 8px;
+  background:var(--blue-bg);border:1px solid var(--blue-mid);border-radius:10px;
+  font-size:12px;color:var(--blue);font-weight:500;animation:pop .1s ease;white-space:nowrap;
+}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.hpick-pill-x{cursor:pointer;opacity:.55;font-size:13px;line-height:1;margin-left:1px;transition:opacity .1s}
+.hpick-pill-x:hover{opacity:1}
+.hpick-dd{
+  display:none;position:fixed;z-index:9000;top:0;left:0;
+  background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r);
+  box-shadow:var(--shl);flex-direction:column;max-height:340px;animation:ddIn .12s ease;overflow:hidden;
+}
+.hpick-dd.open{display:flex}
+.hpick-search{padding:9px 12px;font-size:13px;border:none;outline:none;border-bottom:1px solid var(--border);background:var(--surface2);font-family:'Noto Sans SC',sans-serif;color:var(--t1)}
+.hpick-search:focus{background:var(--surface);border-bottom-color:var(--blue)}
+.hpick-body{display:flex;flex:1;overflow:hidden}
+/* Left: group list */
+.hpick-groups{width:110px;flex-shrink:0;border-right:1px solid var(--border);overflow-y:auto;background:var(--surface2)}
+.hpick-grp-item{
+  padding:9px 12px;font-size:12.5px;color:var(--t2);cursor:pointer;
+  border-bottom:1px solid var(--border);transition:all .1s;
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  border-left:2px solid transparent;
+}
+.hpick-grp-item:hover{background:var(--blue-bg);color:var(--blue)}
+.hpick-grp-item.active{background:var(--blue-bg);color:var(--blue);font-weight:600;border-left-color:var(--blue)}
+.hpick-grp-badge{font-size:10px;background:var(--blue);color:#fff;border-radius:10px;padding:1px 5px;min-width:16px;text-align:center;flex-shrink:0}
+/* Right: items */
+.hpick-items{flex:1;overflow-y:auto}
+.hpick-item{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  font-size:13px;color:var(--t1);cursor:pointer;transition:background .1s;
+  border-bottom:1px solid var(--border);
+}
+.hpick-item:last-child{border-bottom:none}
+.hpick-item:hover{background:var(--surface2)}
+.hpick-item.on{background:var(--blue-bg);color:var(--blue);font-weight:500}
+.hpick-item input[type=checkbox]{accent-color:var(--blue);width:13px;height:13px;flex-shrink:0;cursor:pointer;pointer-events:none}
+.hpick-empty{padding:24px;text-align:center;font-size:13px;color:var(--t4)}
+/* Search results: flat list */
+.hpick-flat-item{
+  display:flex;align-items:flex-start;gap:8px;padding:8px 12px;
+  font-size:13px;color:var(--t1);cursor:pointer;transition:background .1s;
+  border-bottom:1px solid var(--border);
+}
+.hpick-flat-item:last-child{border-bottom:none}
+.hpick-flat-item:hover{background:var(--surface2)}
+.hpick-flat-item.on{background:var(--blue-bg);color:var(--blue);font-weight:500}
+.hpick-flat-grp{font-size:10.5px;color:var(--t4);margin-top:2px;font-weight:500}
+
+/* ── CHIPS ── */
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.chip{padding:5px 12px;border-radius:20px;font-size:12.5px;cursor:pointer;border:1.5px solid var(--border2);color:var(--t2);background:var(--surface);transition:all .14s;user-select:none;font-family:'DM Sans',sans-serif}
+.chip:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+.chip.active{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:500;box-shadow:0 2px 8px rgba(37,99,235,.22)}
+
+/* ── DETAIL INPUTS ── */
+.drow{background:var(--blue-bg);border:1.5px solid var(--blue-mid);border-radius:var(--rsm);overflow:hidden;margin-bottom:7px;animation:slideIn .14s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.drow-lbl{padding:5px 12px;font-size:11px;font-weight:600;color:var(--blue);background:rgba(37,99,235,.07);border-bottom:1px solid var(--blue-mid);display:flex;align-items:center;gap:5px}
+.drow input{border:none;border-radius:0;background:transparent;padding:8px 12px;font-size:13px;width:100%;outline:none;color:var(--t1)}
+
+/* ── MASTERY ── */
+.mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.mc{padding:11px 5px;border-radius:var(--rsm);border:1.5px solid var(--border2);cursor:pointer;text-align:center;background:var(--surface);transition:all .14s}
+.mc:hover{box-shadow:var(--shm)}
+.mc svg{display:block;margin:0 auto 4px}
+.mc-lbl{font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif}
+.mc-sub{font-size:10px;margin-top:2px;opacity:.6}
+.mc-a{color:#0d9488}.mc-a.on{background:var(--teal-bg)!important;border-color:#0d9488!important}
+.mc-b{color:#2563eb}.mc-b.on{background:var(--blue-bg)!important;border-color:#2563eb!important}
+.mc-c{color:#d97706}.mc-c.on{background:var(--amber-bg)!important;border-color:#d97706!important}
+.mc-d{color:#dc2626}.mc-d.on{background:var(--red-bg)!important;border-color:#dc2626!important}
+.mtrack{background:var(--surface2);border-radius:var(--rsm);padding:12px 14px;margin-top:3px}
+.mtrack-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.mval{font-size:22px;font-weight:600;font-family:'DM Sans',sans-serif}
+.mdesc{font-size:11.5px;color:var(--t3);margin-top:1px}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;border-radius:3px;outline:none;cursor:pointer;border:none;background:none;padding:0}
+input[type=range]:focus{box-shadow:none;border-color:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#dc2626 0%,#d97706 40%,#2563eb 70%,#0d9488 100%)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--surface);border:2px solid var(--t1);box-shadow:0 1px 4px rgba(0,0,0,.14);margin-top:-7px}
+
+/* ── HW ── */
+.hw-wrap{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.hw-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--rsm);cursor:pointer;transition:all .14s;font-size:13px;color:var(--t2);background:var(--surface)}
+.hw-item:hover{border-color:var(--teal);background:var(--teal-bg)}
+.hw-item.on{border-color:var(--teal);background:var(--teal-bg);color:var(--teal);font-weight:500}
+.hw-item input[type=checkbox]{accent-color:var(--teal);width:14px;height:14px;cursor:pointer;flex-shrink:0}
+.book-panel{border:1.5px dashed var(--border2);border-radius:var(--rsm);margin-bottom:8px;overflow:hidden;transition:border .14s}
+.book-panel.on{border:1.5px solid var(--teal)}
+.book-trigger{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;font-size:13px;color:var(--t2);transition:background .14s}
+.book-trigger:hover{background:var(--teal-bg)}
+.book-panel.on .book-trigger{background:var(--teal-bg);color:var(--teal);font-weight:500}
+.book-fields{display:none;padding:10px 12px;border-top:1px solid var(--border);grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;background:var(--surface)}
+.book-panel.on #bookFields{display:flex!important}
+.book-fields input{font-size:12.5px;padding:7px 9px}
+
+/* ── AI SUGGESTION BUTTON ── */
+.ai-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:7px 14px;
+  border:none;border-radius:var(--rsm);background:var(--blue);color:#fff;
+  font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer;
+  transition:all .14s;box-shadow:0 2px 6px rgba(37,99,235,.2);
+}
+.ai-btn:hover:not(:disabled){background:var(--blue-dark);box-shadow:0 4px 12px rgba(37,99,235,.3)}
+.ai-btn:disabled{background:var(--border2);color:var(--t4);box-shadow:none;transform:none;cursor:not-allowed}
+.ai-dots-wrap{display:inline-flex;gap:3px;align-items:center}
+.ai-d{width:5px;height:5px;border-radius:50%;background:#fff;animation:jmp .7s infinite}
+.ai-d:nth-child(2){animation-delay:.12s}.ai-d:nth-child(3){animation-delay:.24s}
+@keyframes jmp{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+
+/* ── DIR CHIPS ── */
+.dir-chip{padding:4px 11px;border-radius:14px;font-size:12px;cursor:pointer;border:1.5px solid var(--border2);color:var(--t2);background:var(--surface);transition:all .13px;font-family:'DM Sans',sans-serif;font-weight:600;user-select:none}
+.dir-chip:hover{border-color:var(--blue);color:var(--blue)}
+.dir-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ── DIVIDER ── */
+.dv{border:none;border-top:1px dashed var(--border);margin:14px 0}
+
+/* ── RIGHT PANEL ── */
+.right-col{position:sticky;top:68px}
+.preview-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);box-shadow:var(--shm);overflow:hidden}
+.pv-head{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.pv-title{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:var(--t1);font-family:'DM Sans',sans-serif}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.pv-body{padding:16px 18px;min-height:200px;max-height:380px;overflow-y:auto;background:var(--bg)}
+.pv-txt{font-size:15px;line-height:2;white-space:pre-wrap;color:var(--t1)}
+.pv-empty{height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--t4);font-size:13px;text-align:center}
+.pv-foot{padding:13px 18px;border-top:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;gap:8px}
+
+/* ── LOG ── */
+.log-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rlg);box-shadow:var(--sh);overflow:hidden;margin-top:14px}
+.log-head{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.log-title{font-size:15px;font-weight:600;color:var(--t1);font-family:'DM Sans',sans-serif}
+.log-filter-bar{padding:9px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--surface2);font-size:12.5px;color:var(--t3)}
+.log-table{width:100%;border-collapse:collapse;font-size:14px}
+.log-table th{padding:7px 14px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t4);text-align:left;background:var(--surface2);border-bottom:1px solid var(--border);font-family:'DM Sans',sans-serif}
+.log-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--t1);vertical-align:middle;font-size:14px}
+.log-table tr:last-child td{border-bottom:none}
+.log-table tr:hover td{background:var(--surface2)}
+.log-empty{text-align:center!important;padding:28px!important;color:var(--t4)!important}
+.log-acts{display:flex;gap:4px}
+.lbtn{padding:4px 9px;border:none;background:none;cursor:pointer;border-radius:6px;font-size:11.5px;font-family:inherit;transition:background .1s;font-weight:600}
+.lb-d{color:var(--blue)}.lb-d:hover{background:var(--blue-bg)}
+.lb-c{color:var(--t3)}.lb-c:hover{background:var(--surface2)}
+.lb-x{color:var(--red)}.lb-x:hover{background:var(--red-bg)}
+.log-foot{padding:10px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:var(--rsm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .14s}
+.btn-primary{background:var(--blue);color:#fff;width:100%}
+.btn-primary:hover:not(:disabled){background:var(--blue-dark);box-shadow:0 4px 14px rgba(37,99,235,.3)}
+.btn-primary:disabled{background:var(--border2);color:var(--t4);cursor:not-allowed;transform:none;box-shadow:none}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover:not(:disabled){background:#0f766e}
+.btn-teal:disabled{background:var(--border2);color:var(--t4);cursor:not-allowed}
+.btn-outline{background:var(--surface);color:var(--t2);border:1.5px solid var(--border2)}
+.btn-outline:hover:not(:disabled){border-color:var(--border);background:var(--surface2)}
+.btn-outline:disabled{color:var(--t4);cursor:not-allowed}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-add{display:flex;align-items:center;gap:4px;padding:4px 10px;border:1.5px solid var(--border2);border-radius:14px;background:var(--surface);font-family:'Noto Sans SC',sans-serif;font-size:12px;color:var(--t2);cursor:pointer;transition:all .13px;user-select:none}
+.btn-add:hover{border-color:var(--blue-mid);color:var(--blue);background:var(--blue-bg)}
+.val-err{padding:8px 14px;font-size:12px;color:var(--red);display:flex;align-items:center;gap:5px;border-top:1px solid var(--border);background:var(--bg)}
+
+/* ── MODALS ── */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:9500;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.mbg.open{display:flex}
+.mbox{background:var(--surface);border-radius:var(--rlg);box-shadow:var(--shl);width:480px;max-width:95vw;overflow:hidden;border:1px solid var(--border);animation:mIn .18s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.mhead{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.mhead h3{font-size:14.5px;font-weight:600;font-family:'DM Sans',sans-serif;flex:1}
+.mcls{background:none;border:none;cursor:pointer;color:var(--t3);width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.mcls:hover{background:var(--surface2);color:var(--t1)}
+.mbody{padding:20px;max-height:65vh;overflow-y:auto}
+.mfoot{padding:13px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;background:var(--surface2)}
+.mbtn-c{padding:7px 15px;border-radius:var(--rsm);border:1.5px solid var(--border2);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .12s}
+.mbtn-c:hover{background:var(--surface2)}
+.mbtn-ok{padding:7px 18px;border-radius:var(--rsm);border:none;background:var(--blue);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:all .13px;box-shadow:0 2px 8px rgba(37,99,235,.2)}
+.mbtn-ok:hover{background:var(--blue-dark)}
+.detail-mbox{width:600px}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:22px;left:50%;transform:translateX(-50%) translateY(-8px);bottom:auto;right:auto;padding:11px 20px;background:#fff;color:var(--t1);border-radius:10px;font-size:13.5px;font-weight:600;font-family:'DM Sans',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.14);z-index:9999;display:flex;align-items:center;gap:8px;transform:translateY(12px);opacity:0;transition:all .22s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.ok{border-left:4px solid var(--teal);color:var(--teal)}
+.toast.err{border-left:4px solid var(--red);color:var(--red)}
+.toast.ai{border-left:4px solid var(--blue);color:var(--blue)}
+.toast.ok{border-left:3px solid var(--teal)}.toast.err{border-left:3px solid var(--red)}.toast.ai{border-left:3px solid var(--blue)}
+
+/* misc */
+.cc{font-size:11px;margin-top:4px}.cc.ok{color:var(--green)}.cc.warn{color:var(--red)}
+.between{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mla{margin-left:auto}.mu{color:var(--t3)}.xs{font-size:11.5px}
+.exp-btn{display:flex;align-items:center;gap:5px;padding:5px 12px;border:1.5px solid var(--border2);border-radius:var(--rsm);background:var(--surface);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;transition:all .12px}
+.exp-btn:hover{border-color:var(--border);color:var(--t1)}
+
+/* ─────────────────────────────────────────
+   VISUAL REFINEMENT OVERRIDES (v9)
+───────────────────────────────────────── */
+:root{
+  --bg:#f4f7ff;
+  --surface:#ffffff;
+  --surface2:#f6f9ff;
+  --border:#dbe4f2;
+  --border2:#c4d3e9;
+  --t1:#10213f;
+  --t2:#344b71;
+  --t3:#627b9f;
+  --t4:#8ea2c2;
+  --blue:#2f6df6;
+  --blue-bg:#edf4ff;
+  --blue-mid:#c7d9ff;
+  --blue-dark:#1e53cb;
+  --teal:#0f9b8e;
+  --teal-bg:#effdfa;
+  --teal-mid:#9ce4d9;
+  --sh:0 10px 26px rgba(22,49,92,.09),0 1px 2px rgba(22,49,92,.06);
+  --shm:0 16px 34px rgba(22,49,92,.13),0 2px 6px rgba(22,49,92,.08);
+  --shl:0 22px 54px rgba(22,49,92,.2);
+}
+
+*{scrollbar-width:thin;scrollbar-color:#c9d6ec transparent}
+*:focus-visible{outline:none!important;box-shadow:none!important}*:focus{outline:none!important}
+::selection{background:rgba(47,109,246,.2);color:#0d1e3b}
+body{
+  background:
+    radial-gradient(1200px 620px at -8% -14%,rgba(47,109,246,.18),transparent 45%),
+    radial-gradient(1000px 560px at 108% 2%,rgba(15,155,142,.14),transparent 44%),
+    linear-gradient(180deg,#fbfdff 0%,#f4f7ff 100%);
+  color:var(--t1);
+  font-size:15px;
+}
+
+.topbar{
+  height:60px;
+  background:rgba(255,255,255,.84);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(196,211,233,.9);
+  box-shadow:0 6px 18px rgba(22,49,92,.06);
+}
+.tl{font-size:15.5px;font-weight:700}
+.tl-icon{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,#2f6df6,#1e53cb);
+  box-shadow:0 10px 20px rgba(47,109,246,.32);
+}
+.layout{max-width:1400px;padding:22px 18px;gap:20px}
+
+.card{
+  border-color:var(--border);
+  border-radius:18px;
+  box-shadow:var(--sh);
+  background:linear-gradient(180deg,#fff,#fcfdff);
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.card:hover{
+  box-shadow:var(--shm);
+  border-color:#bfd1ec;
+}
+.card-head{
+  padding:14px 20px;
+  background:linear-gradient(180deg,#fff,#f8fbff);
+  border-bottom-color:var(--border);
+}
+.card-title{font-size:14px;font-weight:700;letter-spacing:.1px}
+.snum{
+  width:26px;height:26px;font-size:11px;
+  background:#edf3ff;border-color:#cfddf4;color:#36568f;
+}
+.card.done .snum{box-shadow:0 6px 12px rgba(13,148,136,.28)}
+.card-body{padding:20px}
+
+.flabel{font-size:11px;letter-spacing:.7px}
+input[type=text],textarea{
+  min-height:44px;
+  border-color:var(--border2);
+  border-radius:9px;
+  background:linear-gradient(180deg,#fff,#fbfdff);
+  transition:border-color .16s,box-shadow .16s,background .16s;
+}
+input::placeholder,textarea::placeholder{color:#8da3c1}
+input:hover,textarea:hover{border-color:#a9bfdc}
+input:focus,textarea:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(47,109,246,.16);
+  background:#fff;
+}
+
+.csel-trigger,.dp-trigger,.hpick-trigger,.hw-item,.book-trigger,.btn,.chip,.dir-chip,.dp-day{
+  min-height:44px;
+}
+
+.csel-trigger{
+  border-radius:9px;
+  border-color:var(--border2);
+  background:linear-gradient(180deg,#fff,#f8fbff);
+  transition:border-color .16s,box-shadow .16s,background .16s,transform .16s;
+}
+.csel-trigger:hover:not(.disabled){
+  border-color:#a7bcda;background:#fff;
+}
+.csel-trigger.open{
+  box-shadow:0 0 0 3px rgba(47,109,246,.15);
+}
+.csel-dd{
+  border-color:#b8cbe7;
+  border-radius:12px;
+  box-shadow:var(--shl);
+}
+.csel-opt{padding:10px 14px}
+
+.dp-trigger{
+  border-radius:9px;
+  border-color:var(--border2);
+  background:linear-gradient(180deg,#fff,#f8fbff);
+}
+.dp-trigger:hover{border-color:#a7bcda;background:#fff}
+.dp-popup{
+  border-color:#b8cbe7;
+  border-radius:12px;
+  box-shadow:var(--shl);
+}
+
+.hpick-trigger{
+  border-radius:9px;
+  border-color:var(--border2);
+  background:linear-gradient(180deg,#fff,#f8fbff);
+}
+.hpick-trigger:hover:not(.open){border-color:#a7bcda}
+.hpick-dd{
+  border-color:#b8cbe7;
+  border-radius:12px;
+  box-shadow:var(--shl);
+}
+.hpick-pill{
+  border-radius:12px;
+  background:#edf4ff;
+  border-color:#c7d9ff;
+  padding:4px 9px;
+}
+.hpick-item,.hpick-flat-item{padding:10px 12px}
+
+.chip,.dir-chip{
+  border-radius:999px;
+  border-color:var(--border2);
+  padding:6px 12px;
+  transition:all .16s;
+}
+
+.chip.active,.dir-chip.on{
+  background:linear-gradient(180deg,#3d7eff,#2f6df6);
+  border-color:#2f6df6;
+  box-shadow:0 8px 16px rgba(47,109,246,.26);
+}
+
+.drow{border-radius:9px}
+.drow input{min-height:42px}
+
+.mgrid{gap:10px}
+.mc{
+  border-radius:9px;
+  min-height:72px;
+  border-color:var(--border2);
+}
+.mc:hover{
+  border-color:#9fb6d8;
+}
+
+.mtrack{
+  border:1px solid var(--border);
+  background:linear-gradient(180deg,#f7faff,#f2f6ff);
+  border-radius:9px;
+}
+.mval{font-weight:700}
+
+.book-panel{
+  border-radius:10px;
+  border-color:var(--border2);
+}
+.book-panel.on{
+  box-shadow:inset 0 0 0 1px rgba(15,155,142,.12);
+}
+.hw-item{
+  border-radius:10px;
+  border-color:var(--border);
+  transition:all .16s;
+}
+.hw-item:hover{
+  border-color:#7fcec5;
+}
+.hw-item.on{
+  box-shadow:inset 0 0 0 1px rgba(15,155,142,.12);
+}
+
+.btn{
+  border-radius:10px;
+  font-size:13px;
+  font-weight:700;
+  transition:all .18s ease;
+}
+.btn-primary{
+  background:linear-gradient(180deg,#3d7eff,#2f6df6);
+  box-shadow:0 10px 18px rgba(47,109,246,.28);
+}
+.btn-primary:hover:not(:disabled){
+  background:linear-gradient(180deg,#3475f8,#245fdd);
+  box-shadow:0 14px 24px rgba(47,109,246,.34);
+}
+.btn-outline{
+  border-color:var(--border2);
+}
+.btn-outline:hover:not(:disabled){
+  border-color:#9eb6d9;
+}
+.btn-teal{
+  background:linear-gradient(180deg,#17b8a8,#0f9b8e);
+  box-shadow:0 10px 18px rgba(15,155,142,.24);
+}
+
+.ai-btn{
+  min-height:42px;
+  border-radius:10px;
+  background:linear-gradient(180deg,#3d7eff,#2f6df6);
+  box-shadow:0 8px 16px rgba(47,109,246,.24);
+}
+.ai-btn:hover:not(:disabled){
+  background:linear-gradient(180deg,#3475f8,#245fdd);
+}
+
+.preview-card{
+  border-color:var(--border);
+  border-radius:18px;
+  box-shadow:var(--shm);
+  background:linear-gradient(180deg,#fff,#fbfdff);
+}
+.pv-head{border-bottom-color:var(--border)}
+.pv-body{
+  background:linear-gradient(180deg,#f7faff,#f1f6ff);
+}
+.pv-txt{
+  font-size:15px;
+  line-height:2;
+  max-width:72ch;
+}
+.val-err{
+  border-top-color:var(--border);
+  background:#fff4f4;
+}
+
+.log-card{
+  border-color:var(--border);
+  border-radius:18px;
+}
+.log-table th{background:#f5f8ff}
+.log-table tr:nth-child(2n) td{background:#fbfdff}
+
+@media (max-width:1060px){
+  .layout{padding:16px 12px}
+  .btn{min-height:44px}
+}
+
+@media (max-width:768px){
+  body{font-size:16px}
+  .topbar{padding:0 14px}
+  .layout{padding:12px 10px}
+  .card-body{padding:16px 14px}
+  .g2,.g3{grid-template-columns:1fr}
+  .right-col{position:static!important}
+  .pv-body{max-height:none}
+  .btn{width:100%}
+  .tr #archBtn{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}
+
+/* ─────────────────────────────────────────
+   PREMIUM POLISH OVERRIDES (v10)
+───────────────────────────────────────── */
+:root{
+  --bg:#f3f6ff;
+  --surface:#ffffff;
+  --surface2:#f5f8ff;
+  --border:#d7e1f1;
+  --border2:#bccde6;
+  --t1:#0f1f3b;
+  --t2:#334b72;
+  --t3:#60779c;
+  --blue:#2c67f2;
+  --blue-dark:#1d4fc4;
+  --blue-bg:#ecf3ff;
+  --teal:#0f998d;
+  --sh:0 12px 28px rgba(18,44,88,.1),0 1px 2px rgba(18,44,88,.06);
+  --shm:0 20px 42px rgba(18,44,88,.14),0 2px 8px rgba(18,44,88,.08);
+}
+
+body{
+  background:
+    radial-gradient(1400px 680px at -10% -16%,rgba(44,103,242,.2),transparent 45%),
+    radial-gradient(900px 500px at 110% 4%,rgba(15,153,141,.14),transparent 42%),
+    linear-gradient(180deg,#fbfdff 0%,#f3f6ff 100%);
+  letter-spacing:.01em;
+}
+
+.topbar{
+  height:62px;
+  padding:0 24px;
+  backdrop-filter:blur(14px);
+  background:rgba(255,255,255,.76);
+  border-bottom:1px solid rgba(188,205,230,.78);
+}
+.tl{font-size:16px;font-weight:700;letter-spacing:.15px}
+.tl-icon{
+  width:34px;height:34px;border-radius:11px;
+  background:linear-gradient(135deg,#2c67f2 0%,#1d4fc4 100%);
+  box-shadow:0 10px 20px rgba(44,103,242,.32);
+}
+.tr{gap:10px}
+
+.layout{
+  max-width:1440px;
+  gap:22px;
+  padding:24px 18px;
+}
+
+.card{
+  border-radius:20px;
+  border-color:var(--border);
+  box-shadow:var(--sh);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.97),rgba(252,254,255,.96)),
+    linear-gradient(120deg,rgba(44,103,242,.04),rgba(15,153,141,.03));
+}
+/* card::before removed */
+.card:hover{
+  box-shadow:var(--shm);
+  border-color:#aec2e0;
+}
+.card-head{
+  padding:15px 20px;
+  border-bottom-color:var(--border);
+  background:linear-gradient(180deg,#ffffff 0%,#f7faff 100%);
+}
+.card-head > svg{
+  width:18px;height:18px;
+  padding:3px;
+  box-sizing:content-box;
+  border-radius:8px;
+  background:#edf4ff;
+  color:#5876a7 !important;
+}
+.card-title{
+  font-size:14.5px;
+  font-weight:700;
+  letter-spacing:.1px;
+}
+.snum{
+  width:27px;height:27px;
+  border-radius:50%;
+  background:#eaf2ff;
+  border-color:#c7d7f1;
+  color:#35578f;
+}
+
+.g2{gap:14px}
+.flabel{
+  font-size:11px;
+  letter-spacing:.75px;
+  color:#6a80a3;
+}
+input[type=text],textarea,.csel-trigger,.dp-trigger,.hpick-trigger,.hw-item,.book-trigger{
+  border-radius:10px;
+  border-color:var(--border2);
+  background:linear-gradient(180deg,#fff,#f9fcff);
+}
+input[type=text],textarea{
+  min-height:44px;
+}
+input[type=text]:hover,textarea:hover,
+.csel-trigger:hover:not(.disabled),
+.dp-trigger:hover,
+.hpick-trigger:hover:not(.open){
+  border-color:#9fb7db;
+}
+input[type=text]:focus,textarea:focus,
+.csel-trigger.open,.dp-trigger.open,.hpick-trigger.open{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px rgba(44,103,242,.16);
+}
+.csel-dd,.dp-popup,.hpick-dd{
+  border-color:#b2c5e3;
+  border-radius:14px;
+  box-shadow:0 26px 48px rgba(19,46,92,.2),0 6px 14px rgba(19,46,92,.1);
+}
+
+.chip,.dir-chip{
+  min-height:40px;
+  border-radius:999px;
+  padding:7px 13px;
+  border-color:var(--border2);
+}
+.chip:hover,.dir-chip:hover{
+  border-color:#96b0d8;
+}
+.chip.active,.dir-chip.on{
+  background:linear-gradient(180deg,#3e7eff,#2c67f2);
+  border-color:#2c67f2;
+  box-shadow:0 10px 18px rgba(44,103,242,.28);
+}
+
+.mc{
+  min-height:74px;
+  border-radius:10px;
+  border-color:var(--border2);
+}
+.mc:hover{
+  border-color:#9eb8df;
+}
+.mtrack{
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:linear-gradient(180deg,#f8fbff,#f2f7ff);
+}
+.mval{font-weight:700}
+
+.book-panel{
+  border-radius:11px;
+  border-color:var(--border2);
+}
+.book-panel.on{
+  border-color:#7ecfc5;
+  box-shadow:inset 0 0 0 1px rgba(15,153,141,.14);
+}
+.hw-item{
+  min-height:44px;
+  border-radius:10px;
+}
+.hw-item.on{
+  box-shadow:inset 0 0 0 1px rgba(15,153,141,.16);
+}
+
+.btn{
+  min-height:44px;
+  border-radius:11px;
+  font-size:13px;
+  font-weight:700;
+}
+.btn-primary{
+  background:linear-gradient(180deg,#3e7eff,#2c67f2);
+  box-shadow:0 12px 22px rgba(44,103,242,.3);
+}
+.btn-primary:hover:not(:disabled){
+  background:linear-gradient(180deg,#3677fb,#235bdc);
+  box-shadow:0 16px 28px rgba(44,103,242,.36);
+}
+.btn-teal{
+  background:linear-gradient(180deg,#16b8a9,#0f998d);
+  box-shadow:0 11px 20px rgba(15,153,141,.26);
+}
+.btn-outline{
+  border-color:var(--border2);
+}
+.btn-outline:hover:not(:disabled){
+  border-color:#9fb7db;
+  background:#f7fbff;
+}
+
+.ai-btn{
+  min-height:42px;
+  border-radius:10px;
+  background:linear-gradient(180deg,#3e7eff,#2c67f2);
+}
+
+.preview-card{
+  border-radius:20px;
+  border-color:var(--border);
+  box-shadow:var(--shm);
+}
+.pv-head{
+  background:linear-gradient(180deg,#fff,#f8fbff);
+  border-bottom-color:var(--border);
+}
+.pv-body{
+  background:linear-gradient(180deg,#f7faff,#f2f7ff);
+}
+.pv-txt{
+  font-size:15px;
+  line-height:2;
+  max-width:72ch;
+}
+.val-err{
+  border-top-color:var(--border);
+  background:#fff2f2;
+}
+
+.log-card{
+  border-radius:20px;
+  border-color:var(--border);
+}
+.log-filter-bar{background:#f5f8ff}
+.log-table th{
+  background:#f3f8ff;
+  color:#7389ab;
+}
+.log-table tr:nth-child(2n) td{
+  background:#fbfdff;
+}
+
+@media (max-width:1060px){
+  .layout{padding:16px 12px;gap:14px}
+  .right-col{position:static!important}
+}
+
+@media (max-width:768px){
+  body{font-size:16px}
+  .topbar{padding:0 14px}
+  .tsub,.tsep{display:none}
+  .layout{padding:12px 10px}
+  .card-body{padding:16px 14px}
+  .g2,.g3{grid-template-columns:1fr}
+  .book-fields{grid-template-columns:1fr 1fr}
+  .btn{width:100%}
+  .tr #archBtn{display:none}
+}
+
+/* ── INTERACTION DROPDOWN MULTI-SELECT ── */
+.int-dd-wrap{position:relative}
+.int-dd-trigger{
+  min-height:40px;border:1.5px solid var(--border2);border-radius:var(--rsm);
+  display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 8px;
+  cursor:pointer;background:var(--surface);transition:border-color .14s,box-shadow .14s;user-select:none;
+}
+.int-dd-trigger:hover:not(.open){border-color:var(--border)}
+.int-dd-trigger.open{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.11)}
+.int-dd-ph{font-size:13.5px;color:var(--t4);pointer-events:none}
+.int-tag-pill{
+  display:inline-flex;align-items:center;gap:3px;padding:3px 9px;
+  background:var(--blue-bg);border:1px solid var(--blue-mid);border-radius:12px;
+  font-size:12.5px;color:var(--blue);font-weight:500;white-space:nowrap;
+}
+.int-tag-pill-x{cursor:pointer;opacity:.55;font-size:14px;line-height:1;transition:opacity .1s;margin-left:1px}
+.int-tag-pill-x:hover{opacity:1}
+.int-dd-popup{
+  display:none;position:fixed;z-index:9000;top:0;left:0;
+  background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r);
+  box-shadow:var(--shl);max-height:280px;overflow-y:auto;animation:ddIn .12s ease;
+}
+.int-dd-popup.open{display:block}
+.int-dd-opt{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  font-size:13.5px;color:var(--t1);cursor:pointer;transition:background .1s;
+  border-bottom:1px solid var(--border);
+}
+.int-dd-opt:last-child{border-bottom:none}
+.int-dd-opt:hover{background:var(--surface2)}
+.int-dd-opt.sel{background:var(--blue-bg);color:var(--blue)}
+.int-dd-cb{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .13s}
+.int-dd-opt.sel .int-dd-cb{background:var(--blue);border-color:var(--blue)}
+
+/* ── REDESIGNED DETAIL ROW ── */
+.drow2{
+  background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--rsm);
+  overflow:hidden;margin-bottom:8px;animation:slideIn .14s ease;
+  transition:border-color .14s;
+}
+.drow2:focus-within{border-color:var(--blue)}
+.drow2-head{
+  padding:7px 12px 6px;display:flex;align-items:center;gap:6px;
+  background:var(--surface2);border-bottom:1px solid var(--border);
+}
+.drow2-tag{font-size:12.5px;font-weight:600;color:var(--t2);flex:1}
+.drow2-num{width:18px;height:18px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'DM Sans',sans-serif}
+.drow2 input{border:none;border-radius:0;background:transparent;padding:9px 12px;font-size:13.5px;width:100%;outline:none;color:var(--t1)}
+
+/* ── AI BUTTON SPARKLE STYLE ── */
+.ai-sparkle-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 16px;
+  border:none;border-radius:var(--rsm);cursor:pointer;
+  background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#06b6d4 100%);
+  color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+  transition:all .15s;box-shadow:0 2px 10px rgba(99,102,241,.3);
+  position:relative;overflow:hidden;
+}
+.ai-sparkle-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,.15) 0%,transparent 50%);
+}
+.ai-sparkle-btn:hover:not(:disabled){
+  box-shadow:0 4px 18px rgba(99,102,241,.45);
+}
+
+.ai-sparkle-btn:disabled{background:var(--border2);color:var(--t4);box-shadow:none;transform:none;cursor:not-allowed}
+.ai-sparkle-btn:disabled::before{display:none}
+
+/* ── MASTERY 3-LEVEL ── */
+.mc-big{
+  padding:11px 6px;border-radius:var(--r);border:2px solid var(--border2);
+  cursor:pointer;text-align:center;background:var(--surface);transition:all .15s;
+  position:relative;overflow:hidden;
+}
+.mc-big::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;opacity:0;transition:opacity .15s}
+.mc-big:hover{box-shadow:var(--shm)}
+.mc-big svg{display:block;margin:0 auto 7px}
+.mc-big-lbl{font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif}
+.mc-big-sub{font-size:11px;margin-top:3px;opacity:.65}
+.mc-big-a{color:#0d9488}
+.mc-big-a.on{background:#f0fdf9!important;border-color:#0d9488!important;box-shadow:0 0 0 3px rgba(13,148,136,.1)}
+.mc-big-a::before{background:#0d9488}
+.mc-big-a.on::before{opacity:1}
+.mc-big-b{color:#2563eb}
+.mc-big-b.on{background:#eff6ff!important;border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.mc-big-b::before{background:#2563eb}
+.mc-big-b.on::before{opacity:1}
+.mc-big-c{color:#d97706}
+.mc-big-d{color:#dc2626}
+.mc-big-e{color:#0891b2}
+.mc-big-c.on{background:#fffbeb!important;border-color:#d97706!important;box-shadow:0 0 0 3px rgba(217,119,6,.1)}
+.mc-big-d.on{background:#fef2f2!important;border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.1)}
+.mc-big-e.on{background:#ecfeff!important;border-color:#0891b2!important;box-shadow:0 0 0 3px rgba(8,145,178,.1)}
+.mc-big-c::before{background:#d97706}
+.mc-big-d::before{background:#dc2626}
+.mc-big-e::before{background:#0891b2}
+.mc-big-c.on::before{opacity:1}
+.mc-big-d.on::before{opacity:1}
+.mc-big-e.on::before{opacity:1}
+
+/* ── PVCONTENT larger ── */
+.pv-body{padding:18px;min-height:260px;max-height:560px;overflow-y:auto;background:var(--bg)}
+.pv-txt{font-size:15px;line-height:2.1;white-space:pre-wrap;color:var(--t1)}
+
+.pv-txt:empty::before{content:'正在加载预览...';color:var(--t4);font-size:13px}
+
+/* pv-head action buttons */
+#pdfBtn:disabled,#copyBtn:disabled,#archBtn:disabled{opacity:.4;cursor:not-allowed}
+#pdfBtn:not(:disabled):hover,#copyBtn:not(:disabled):hover,#archBtn:not(:disabled):hover{border-color:var(--teal)!important;color:var(--teal)!important;background:var(--teal-bg)!important}
+#pdfBtn:not(:disabled):hover,#copyBtn:not(:disabled):hover{border-color:var(--blue)!important;color:var(--blue)!important;background:var(--blue-bg)!important}
+.pv-txt{font-size:15px!important;line-height:2!important}
+.log-table,.log-table td{font-size:14px!important}
+.log-table th{font-size:12px!important}
+
+.hpick-trigger:focus{outline:none!important}
+.hpick-trigger:focus-visible{outline:none!important}
+</style>
+</head>
+<body>
+
+<!-- ══ TOPBAR ══ -->
+<header class="topbar">
+  <div class="tl">
+    <div class="tl-icon" style="width:36px;height:36px;border-radius:10px;background:linear-gradient(145deg,#4d9fff 0%,#2c67f2 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(44,103,242,.35)">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <!-- chat bubble body -->
+        <path d="M3 4.5C3 3.12 4.12 2 5.5 2h9C15.88 2 17 3.12 17 4.5v8C17 13.88 15.88 15 14.5 15H11l-3 3v-3H5.5C4.12 15 3 13.88 3 12.5v-8z" fill="white" fill-opacity=".95"/>
+        <!-- 3 lines -->
+        <path d="M6.5 6.5h7M6.5 9.5h7M6.5 12.5h4.5" stroke="#2c67f2" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </div>
+    课后反馈工作台
+  </div>
+  <div class="tsep"></div>
+  <span class="tsub">教师助手</span>
+  <div class="tr">
+      <span id="currentAccount" style="font-size:12px;color:var(--t3);margin-right:8px"></span>
+      <button id="logoutBtn" class="btn x" type="button" style="min-width:72px">退出登录</button>
+    <div class="prog-wrap">
+      <svg width="28" height="28" viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="11" fill="none" stroke="#e5e7eb" stroke-width="2.5"/>
+        <circle id="pgCircle" cx="14" cy="14" r="11" fill="none" stroke="#e5e7eb" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="69.1" stroke-dashoffset="69.1" transform="rotate(-90 14 14)" style="transition:stroke-dashoffset .4s ease"/>
+      </svg>
+      <span id="pgLabel" style="font-size:12px;color:var(--t3);font-family:'DM Sans',sans-serif">0/5</span>
+    </div>
+    
+  </div>
+</header>
+
+<div class="layout">
+<!-- ════ LEFT COLUMN ════ -->
+<div>
+
+<!-- §1 基本信息 -->
+<div class="card" id="sc1">
+  <div class="card-head">
+    <div class="snum" id="sn1">1</div>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color:var(--t3);flex-shrink:0">
+      <circle cx="8" cy="5.5" r="3" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M2 13.5c0-2.5 2.7-4.5 6-4.5s6 2 6 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>
+    <div class="card-title">基本信息</div>
+  </div>
+  <div class="card-body">
+    <div class="g2" style="margin-bottom:12px">
+      <div>
+        <label class="flabel">学生姓名 <span class="req">*</span></label>
+        <input type="text" id="sName" placeholder="输入学生姓名" oninput="tick()">
+      </div>
+      <div>
+        <label class="flabel">年级 <span class="req">*</span></label>
+        <div class="csel" id="cs-grade">
+          <div class="csel-trigger" id="cst-grade" onclick="toggleCS('grade')">
+            <span class="csel-val" id="csv-grade"><span class="csel-ph">选择年级</span></span>
+            <svg class="csel-arr" id="csa-grade" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="csel-dd" id="csd-grade">
+            <div class="csel-scroll" id="csl-grade"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div>
+        <label class="flabel">学科 <span class="req">*</span></label>
+        <div class="csel" id="cs-subject">
+          <div class="csel-trigger" id="cst-subject" onclick="toggleCS('subject')">
+            <span class="csel-val" id="csv-subject"><span class="csel-ph">选择学科</span></span>
+            <svg class="csel-arr" id="csa-subject" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="csel-dd" id="csd-subject">
+            <div class="csel-scroll" id="csl-subject"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="flabel">上课日期</label>
+        <div class="datepick" id="dp-wrap">
+          <div class="dp-trigger" id="dp-trigger" onclick="toggleDP()">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" style="color:var(--t3);flex-shrink:0">
+              <rect x="1.5" y="2" width="12" height="11.5" rx="2" stroke="currentColor" stroke-width="1.25"/>
+              <path d="M5 1v2M10 1v2M1.5 5.5h12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+              <circle cx="4.5" cy="8.5" r=".8" fill="currentColor"/>
+              <circle cx="7.5" cy="8.5" r=".8" fill="currentColor"/>
+              <circle cx="10.5" cy="8.5" r=".8" fill="currentColor"/>
+            </svg>
+            <span class="dp-trigger-text ph" id="dp-text">选择上课日期</span>
+            <span id="dp-clear" style="display:none" onclick="clearDP(event)">
+              <span class="dp-clear"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M1.5 1.5l8 8M9.5 1.5l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+            </span>
+          </div>
+          <div class="dp-popup" id="dp-popup">
+            <div class="dp-hd">
+              <button class="dp-nav" onclick="dpNav(-1)"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M8 2.5L4.5 6.5 8 10.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <span class="dp-ym" id="dp-ym"></span>
+              <button class="dp-nav" onclick="dpNav(1)"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M5 2.5L8.5 6.5 5 10.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+            <div class="dp-grid">
+              <div class="dp-wds"><div class="dp-wd">日</div><div class="dp-wd">一</div><div class="dp-wd">二</div><div class="dp-wd">三</div><div class="dp-wd">四</div><div class="dp-wd">五</div><div class="dp-wd">六</div></div>
+              <div class="dp-days" id="dp-days"></div>
+            </div>
+            <div class="dp-ft">
+              <span class="dp-ft-today" onclick="dpToday()">今天</span>
+              <span class="dp-ft-close" onclick="closeDP()">关闭</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- §2 本节学习内容 -->
+<div class="card" id="sc2">
+  <div class="card-head">
+    <div class="snum" id="sn2">2</div>
+    <!-- 书本图标 -->
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color:var(--t3);flex-shrink:0">
+      <path d="M8 3c0 0-1.5-.8-4.5-.8V12c3 0 4.5.8 4.5.8s1.5-.8 4.5-.8V2.2C9.5 2.2 8 3 8 3z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M8 3v10" stroke="currentColor" stroke-width="1.3"/>
+    </svg>
+    <div class="card-title">学习内容</div>
+    <button class="btn-add" onclick="openModal('topic')">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      新增知识点
+    </button>
+  </div>
+  <div class="card-body">
+    <div class="hpick" id="hp-cur">
+      <div class="hpick-trigger" id="hpt-cur" onclick="if(!event.target.closest('.hpick-pill'))toggleHP('cur')">
+        <span class="hpick-ph" id="hpph-cur">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="opacity:.45;flex-shrink:0"><circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.2"/><path d="M8.5 8.5l2.5 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          点击选择本节知识点（先选年级学科）…
+        </span>
+      </div>
+      <div class="hpick-dd" id="hpdd-cur">
+        <input class="hpick-search" type="text" id="hps-cur" placeholder="搜索知识点…" oninput="filterHP('cur',this.value)" autocomplete="off">
+        <div class="hpick-body" id="hpbody-cur">
+          <div class="hpick-items" style="flex:1"><div class="hpick-empty" style="padding:20px;text-align:center;font-size:13px;color:var(--t4)">请先在基本信息中选择年级和学科</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- §3 课堂表现 -->
+<div class="card" id="sc3">
+  <div class="card-head">
+    <div class="snum" id="sn3">3</div>
+    <!-- 星形图标 -->
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color:var(--t3);flex-shrink:0">
+      <path d="M8 2l1.7 3.5 3.8.5-2.8 2.7.7 3.8L8 10.7l-3.4 1.8.7-3.8L2.5 6l3.8-.5z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+    </svg>
+    <div class="card-title">课堂表现</div>
+  </div>
+  <div class="card-body">
+    <div class="between" style="margin-bottom:7px">
+      <label class="flabel" style="margin-bottom:0">互动情况 <span class="req">*</span></label>
+      <button class="btn-add" onclick="openModal('interaction')">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        新增
+      </button>
+    </div>
+    <!-- Interaction multi-select dropdown -->
+    <div class="int-dd-wrap" id="intDDWrap">
+      <div class="int-dd-trigger" id="intDDTrigger" onclick="toggleIntDD()">
+        <span class="int-dd-ph" id="intDDPh">点击选择互动情况（可多选）</span>
+      </div>
+      <div class="int-dd-popup" id="intDDPopup"></div>
+    </div>
+    <div id="detailRows" style="margin-top:10px"></div>
+    <div class="dv"></div>
+    <!-- 掌握程度 -->
+    <label class="flabel" style="margin-bottom:9px">知识点掌握程度</label>
+    <div class="mgrid">
+      <div class="mc-big mc-big-a" id="mc-a" onclick="pickM(90)">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" style="color:#0d9488">
+          <circle cx="14" cy="14" r="11" fill="#f0fdf9" stroke="#0d9488" stroke-width="1.5"/>
+          <path d="M10 14l3 3 5-6" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="mc-big-lbl" style="color:#0d9488">完全掌握</div>
+        <div class="mc-big-sub">90%</div>
+      </div>
+      <div class="mc-big mc-big-b" id="mc-b" onclick="pickM(80)">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" style="color:#2563eb">
+          <circle cx="14" cy="14" r="11" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+          <path d="M9 14l3 3 4-4" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="mc-big-lbl" style="color:#2563eb">基本掌握</div>
+        <div class="mc-big-sub">80%</div>
+      </div>
+      <div class="mc-big mc-big-e" id="mc-e" onclick="pickM(70)">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" style="color:#0891b2">
+          <circle cx="14" cy="14" r="11" fill="#ecfeff" stroke="#0891b2" stroke-width="1.5"/>
+          <path d="M9 14l3 2 3-3" stroke="#0891b2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="mc-big-lbl" style="color:#0891b2">大部分会</div>
+        <div class="mc-big-sub">70%</div>
+      </div>
+      <div class="mc-big mc-big-c" id="mc-c" onclick="pickM(50)">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" style="color:#d97706">
+          <circle cx="14" cy="14" r="11" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <path d="M14 9v5M14 17v1.5" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="mc-big-lbl" style="color:#d97706">一半掌握</div>
+        <div class="mc-big-sub">50%</div>
+      </div>
+      <div class="mc-big mc-big-d" id="mc-d" onclick="pickM(30)">
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" style="color:#dc2626">
+          <circle cx="14" cy="14" r="11" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+          <path d="M10 10l8 8M18 10l-8 8" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="mc-big-lbl" style="color:#dc2626">需要加强</div>
+        <div class="mc-big-sub">30%</div>
+      </div>
+    </div>
+    <div class="mtrack" id="mtrack" style="display:none">
+      <div class="mtrack-top">
+        <div><div class="mval" id="mval"></div><div class="mdesc" id="mdesc"></div></div>
+        <button onclick="clearM()" style="border:none;background:none;cursor:pointer;font-size:11px;color:var(--t4);font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:3px">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          清除
+        </button>
+      </div>
+      <input type="range" id="mslider" min="0" max="100" step="5" oninput="onSlider(this.value)">
+    </div>
+  </div>
+</div>
+
+<!-- §4 课后作业 & 下节计划 -->
+<div class="card" id="sc4">
+  <div class="card-head">
+    <div class="snum" id="sn4">4</div>
+    <!-- 作业图标 -->
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color:var(--t3);flex-shrink:0">
+      <path d="M3 2h8l3 3v9H3V2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M11 2v3h3M5.5 7h5M5.5 9.5h5M5.5 12h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    </svg>
+    <div class="card-title">作业与计划</div>
+    <button class="btn-add" onclick="openModal('homework')">
+      <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      新增作业
+    </button>
+  </div>
+  <div class="card-body">
+    <!-- 课后作业 -->
+    <div class="between">
+      <label class="flabel" style="margin-bottom:0">课后作业 <span class="req">*</span> <span class="mu xs">（至少选一项）</span></label>
+    </div>
+    <div style="margin-top:7px">
+      <div class="book-panel" id="bookPanel">
+        <div class="book-trigger" onclick="toggleBook()">
+          <input type="checkbox" id="bookCb" style="accent-color:var(--teal);width:13px;height:13px;flex-shrink:0" onclick="event.stopPropagation()">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="color:var(--t3);flex-shrink:0"><path d="M2 2h7l3 3v6.5H2V2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M9 2v3h3M4.5 6.5h4M4.5 9h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <span>布置讲义 / 教辅作业</span>
+        </div>
+        <div id="bookFields" style="display:none;align-items:center;gap:6px;padding:10px 12px;border-top:1px solid var(--border);background:var(--surface)">
+          <input type="text" id="bkName" placeholder="资料名" oninput="tick()" style="flex:2;min-width:0">
+          <input type="text" id="bkStart" placeholder="起" oninput="tick()" style="flex:1;min-width:0">
+          <span style="color:var(--t4);font-size:13px;flex-shrink:0">-</span>
+          <input type="text" id="bkEnd" placeholder="止" oninput="tick()" style="flex:1;min-width:0">
+          <input type="text" id="bkUnit" placeholder="页/题等" oninput="tick()" style="flex:1.2;min-width:0">
+        </div>
+      </div>
+      <div class="hw-wrap" id="hwWrap"></div>
+    </div>
+
+    <div class="dv"></div>
+
+    <!-- 下节课计划 — same hierarchical picker as 学习内容 -->
+    <div class="between">
+      <label class="flabel" style="margin-bottom:0">下节课计划</label>
+    </div>
+    <div style="margin-top:7px">
+      <div class="hpick" id="hp-nxt">
+        <div class="hpick-trigger" id="hpt-nxt" onclick="if(!event.target.closest('.hpick-pill'))toggleHP('nxt')">
+          <span class="hpick-ph" id="hpph-nxt">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="opacity:.45;flex-shrink:0"><circle cx="5.5" cy="5.5" r="4" stroke="currentColor" stroke-width="1.2"/><path d="M8.5 8.5l2.5 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            点击选择下节课知识点（先选年级&学科）
+          </span>
+        </div>
+        <div class="hpick-dd" id="hpdd-nxt">
+          <input class="hpick-search" type="text" id="hps-nxt" placeholder="搜索知识点…" oninput="filterHP('nxt',this.value)" autocomplete="off">
+          <div class="hpick-body" id="hpbody-nxt">
+            <div class="hpick-items" style="flex:1"><div class="hpick-empty" style="padding:20px;text-align:center;font-size:13px;color:var(--t4)">请先在基本信息中选择年级和学科</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- §5 问题与学习建议 -->
+<div class="card" id="sc5">
+  <div class="card-head">
+    <div class="snum" id="sn5">5</div>
+    <!-- 灯泡图标 -->
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color:var(--t3);flex-shrink:0">
+      <path d="M8 2a4 4 0 0 1 2.5 7.1V11H5.5V9.1A4 4 0 0 1 8 2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M5.5 12.5h5M6.5 14h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>
+    <div class="card-title">问题与建议</div>
+  </div>
+  <div class="card-body">
+    <!-- 评价语气 + 评价方向 in one row -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+      <div>
+        <label class="flabel" style="margin-bottom:6px">评价语气</label>
+        <div class="csel" id="cs-tone">
+          <div class="csel-trigger" id="cst-tone" onclick="toggleCS('tone')">
+            <span class="csel-val" id="csv-tone">温暖鼓励</span>
+            <svg class="csel-arr" id="csa-tone" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="csel-dd" id="csd-tone">
+            <div class="csel-scroll" id="csl-tone"></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="flabel" style="margin-bottom:6px">评价方向</label>
+        <div style="display:flex;flex-wrap:wrap;gap:5px">
+          <span class="dir-chip on" data-dir="综合评价" onclick="selectDir(this)">综合评价</span>
+          <span class="dir-chip" data-dir="重点表扬" onclick="selectDir(this)">重点表扬</span>
+          <span class="dir-chip" data-dir="指出问题" onclick="selectDir(this)">指出问题</span>
+          <span class="dir-chip" data-dir="提出建议" onclick="selectDir(this)">提出建议</span>
+        </div>
+      </div>
+    </div>
+    <label class="flabel" style="margin-bottom:6px;display:block">建议内容 <span class="req">*</span></label>
+    <textarea id="sSugg" rows="5" placeholder="在此手动填写，或点击下方 AI 按钮生成后再编辑…" oninput="tick()"></textarea>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+      <button class="ai-sparkle-btn" id="aiSuggBtn" onclick="doAISugg()" disabled>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1l1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="white"/>
+          <path d="M12 7l.5 1.5 1.5.5-1.5.5L12 11l-.5-1.5L10 9l1.5-.5z" fill="white" opacity=".7"/>
+          <path d="M3 9l.4 1.2 1.2.4-1.2.4L3 12.4l-.4-1.2L1.4 10.8l1.2-.4z" fill="white" opacity=".5"/>
+        </svg>
+        <span id="aiSuggTxt">✦ AI 智能生成建议</span>
+      </button>
+      <span class="cc warn" id="suggCC" style="margin-top:0"></span>
+    </div>
+  </div>
+</div>
+
+</div><!-- /left -->
+
+<!-- ════ RIGHT COLUMN ════ -->
+<div class="right-col">
+
+  <!-- 反馈预览 -->
+  <div class="preview-card">
+    <div class="pv-head" style="display:flex;align-items:center;padding:11px 16px">
+      <div class="pv-title" style="flex:1">
+        <div class="live-dot"></div>
+        反馈预览
+      </div>
+      <div style="display:flex;gap:7px;flex-shrink:0">
+        <button id="pdfBtn" onclick="exportPDF()" disabled
+          style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1.5px solid var(--border2);border-radius:8px;background:var(--surface);color:var(--t2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .14s,color .14s,background .14s">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 6l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          反馈报告
+        </button>
+        <button id="copyBtn" onclick="doCopy()" disabled
+          style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border:1.5px solid var(--border2);border-radius:8px;background:var(--surface);color:var(--t2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:border-color .14s,color .14s,background .14s">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none"><rect x="5" y="5" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M9 5V3.5A1.5 1.5 0 007.5 2H3.5A1.5 1.5 0 002 3.5v4A1.5 1.5 0 003.5 9H5" stroke="currentColor" stroke-width="1.3"/></svg>
+          复制
+        </button>
+
+      </div>
+    </div>
+    <div class="pv-body" id="pvBody">
+      <div class="pv-txt" id="pvTxt"></div>
+    </div>
+    <!-- 验证提示 footer -->
+    <div style="padding:8px 14px 14px">
+      <div id="valErr" style="display:none;align-items:center;gap:7px;padding:9px 14px;margin-bottom:10px;background:#fff5f5;border:1px solid #fecaca;border-radius:8px;font-size:12.5px;color:#dc2626;font-weight:500">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="flex-shrink:0"><circle cx="7" cy="7" r="5.5" stroke="#dc2626" stroke-width="1.4"/><path d="M7 4.5v3M7 9v.5" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span id="valMsg"></span>
+      </div>
+      <button id="archBtn" onclick="doArchive()" disabled tabindex="-1"
+        class="btn btn-teal"
+        style="width:100%;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13.5px">
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="none">
+          <path d="M6 1v5M4 4l2 2 2-2" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 8.5h8" stroke="white" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        一键归档
+      </button>
+    </div>
+  </div>
+
+
+
+  <!-- 反馈记录 -->
+  <div style="margin-top:14px">
+<div class="log-card">
+    <div class="log-head">
+      <div class="log-title">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="vertical-align:middle;margin-right:5px;color:var(--t3)"><rect x="1.5" y="1.5" width="11" height="11" rx="1.8" stroke="currentColor" stroke-width="1.2"/><path d="M4 5h6M4 7.5h4.5M4 10h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        反馈记录
+      </div>
+      <span id="logCount" style="font-size:12px;color:var(--t4)"></span>
+    </div>
+    <div class="log-filter-bar">
+      <span>姓名</span>
+      <!-- name multi-select dropdown -->
+      <div style="position:relative;display:inline-block" id="logNameWrap">
+        <div id="logNameTrigger" onclick="toggleLogNameDD()" style="display:inline-flex;align-items:center;gap:5px;padding:4px 10px;min-width:120px;border:1.5px solid var(--border2);border-radius:6px;background:var(--surface);cursor:pointer;font-size:12px;color:var(--t1);transition:border-color .14s">
+          <span id="logNameLabel" style="flex:1">全部学生</span>
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2 4l3.5 3.5L9 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div id="logNameDD" style="display:none;position:fixed;z-index:9000;background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r);box-shadow:var(--shl);min-width:180px">
+          <input id="logNameSearch" type="text" placeholder="搜索姓名…" oninput="filterLogNames(this.value)"
+            style="width:100%;padding:8px 12px;border:none;border-bottom:1px solid var(--border);outline:none;font-size:13px;background:var(--surface2)">
+          <div id="logNameList" style="max-height:200px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <span style="margin-left:8px">年级</span>
+      <select id="logFilterGrade" onchange="renderLog()" style="padding:5px 8px;font-size:12px;border:1.5px solid var(--border2);border-radius:6px;background:var(--surface);color:var(--t1);outline:none;cursor:pointer"><option value="">全部年级</option></select>
+      <span class="mla" id="logTotal" style="font-size:11.5px;color:var(--t4)"></span>
+    </div>
+    <table class="log-table">
+      <thead><tr><th>日期</th><th>姓名</th><th>学科</th><th>知识点</th><th>操作</th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table>
+    <div class="log-foot">
+      <span></span>
+      <button class="exp-btn" onclick="doExport()">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v6M4 5l2 2 2-2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 9.5h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        导出 Excel
+      </button>
+    </div>
+  </div>
+  </div>
+</div>
+</div><!-- /right -->
+</div><!-- /layout -->
+
+
+
+<!-- ════ MODALS ════ -->
+<div class="mbg" id="mAdd" onclick="closeMBg(event,'mAdd')">
+  <div class="mbox"><div class="mhead"><h3 id="mAddTitle">添加</h3><button class="mcls" onclick="closeM('mAdd')"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="mbody" id="mAddBody"></div><div class="mfoot"><button class="mbtn-c" onclick="closeM('mAdd')">取消</button><button class="mbtn-ok" onclick="confirmAdd()">确认添加</button></div></div>
+</div>
+<div class="mbg" id="mDetail" onclick="closeMBg(event,'mDetail')">
+  <div class="mbox detail-mbox"><div class="mhead"><h3>教学记录详情</h3><button class="mcls" onclick="closeM('mDetail')"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="mbody" id="mDetailBody" style="max-height:65vh;overflow-y:auto"></div><div class="mfoot"><button class="mbtn-c" onclick="closeM('mDetail')">关闭</button><button class="mbtn-ok" onclick="copyDetail()">复制反馈</button></div></div>
+</div>
+<div class="mbg" id="mDel">
+  <div class="mbox" style="width:360px"><div class="mhead"><h3>确认删除</h3><button class="mcls" onclick="closeM('mDel')"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div><div class="mbody" style="text-align:center;padding:24px"><div style="font-size:14px;font-weight:500;margin-bottom:6px">确定要删除这条记录吗？</div><div style="font-size:12px;color:var(--t3)" id="delInfo"></div></div><div class="mfoot"><button class="mbtn-c" onclick="closeM('mDel')">取消</button><button class="mbtn-ok" onclick="confirmDel()" style="background:var(--red)">确认删除</button></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="./js/auth.js"></script>
+<script>window.Auth && window.Auth.requireLogin("./login.html");</script>
+<script src="./js/config.js"></script>
+<script src="./js/knowledge-base.js"></script>
+<script>
+// ════════════════════════════════════════════
+// KNOWLEDGE BASE (inline from knowledge-base.js)
+// ════════════════════════════════════════════
+const V24_FALLBACK_KNOWLEDGE_BASE = [
+  {value:"高中数学",label:"高中数学",children:[
+    {value:"集合与命题",label:"集合与命题",children:[
+      {value:101,label:"集合概念、基本关系、基本运算",analysis:"集合与逻辑用语在期末考试中分值在20分左右,主要以选择题方式考查。"},
+      {value:102,label:"命题充分条件与必要条件,全称量词与存在量词",analysis:"逻辑用语主要以选择题方式出现,重点考查充分必要条件及命题真假的判别。"}
+    ]},
+    {value:"等式与不等式",label:"等式与不等式",children:[
+      {value:103,label:"等式性质和不等式性质(二次因式分解、一元二次与高次不等式)",analysis:"不等式模块多与集合、定义域结合考查,约10分。"},
+      {value:104,label:"等式性质和不等式性质(分式、根式、绝对值不等式)",analysis:"学生对各类不等式解法掌握不到位易失分。"},
+      {value:105,label:"基本不等式",analysis:"常以基本不等式求最值为主,在解答题中隐蔽出现。"}
+    ]},
+    {value:"函数",label:"函数",children:[
+      {value:106,label:"函数的概念及其表示",analysis:"函数模块是高中主线内容，常考函数概念、定义域和解析式。"},
+      {value:107,label:"函数三要素(定义域、解析式)",analysis:"常考定义域与解析式求法，学生常因计算或漏条件失分。"},
+      {value:108,label:"函数的基本性质:单调性(概念、证明)",analysis:"常考证明单调性、复合函数与分段函数单调性。"},
+      {value:109,label:"函数的基本性质:单调性应用",analysis:"常考多类型单调性综合题。"},
+      {value:110,label:"常考函数的最值与值域",analysis:"值域最值常考二次函数、分式函数等。"},
+      {value:111,label:"函数的基本性质:奇偶性、对称性",analysis:"常考奇偶性求参数和函数解析式。"},
+      {value:112,label:"抽象函数综合",analysis:"常作为压轴题,综合考查函数图象变换与性质。"},
+      {value:113,label:"函数对称、周期性综合",analysis:"综合考查对称性和周期性。"},
+      {value:114,label:"二次恒成立",analysis:"以二次函数为背景,考查参数范围求解。"},
+      {value:115,label:"幂函数",analysis:"考查幂函数定义、性质与图象变换。"},
+      {value:116,label:"指数与指数函数",analysis:"考查指数函数性质与图象。"},
+      {value:117,label:"对数与对数函数",analysis:"学生易混淆指数与对数性质。"},
+      {value:118,label:"基本初等函数综合",analysis:"综合考查幂指对函数性质。"},
+      {value:119,label:"函数的应用",analysis:"考查函数零点、二分法和函数模型应用。"}
+    ]},
+    {value:"三角函数",label:"三角函数",children:[
+      {value:120,label:"任意角与弧度制",analysis:"考查角度与弧度制转化及符号判断。"},
+      {value:121,label:"三角函数概念",analysis:"考查同角三角函数关系。"},
+      {value:122,label:"诱导公式",analysis:"常与三角恒等变换结合考查。"},
+      {value:123,label:"三角恒等变换",analysis:"考查和差角、倍角、辅助角变换。"},
+      {value:124,label:"三角函数图象与性质",analysis:"考查周期性、最值及图象变换。"}
+    ]},
+    {value:"平面向量",label:"平面向量",children:[
+      {value:125,label:"平面向量概念",analysis:"主要考查概念区分。"},
+      {value:126,label:"平面向量的运算一",analysis:"加减数乘运算及共线定理应用。"},
+      {value:127,label:"平面向量的运算二",analysis:"向量基本定理及三点共线。"},
+      {value:128,label:"平面向量的运算三",analysis:"数量积、投影法等计算。"},
+      {value:129,label:"平面向量坐标运算",analysis:"坐标表示与数量积综合。"},
+      {value:130,label:"正余弦定理基础",analysis:"三角形边角关系应用。"},
+      {value:131,label:"正余弦定理综合",analysis:"三角形面积与形状判断。"},
+      {value:132,label:"正余弦定理最值问题",analysis:"多边形与最值问题。"}
+    ]},
+    {value:"复数",label:"复数",children:[
+      {value:133,label:"复数的概念与四则运算",analysis:"考查复数分类与运算。"}
+    ]},
+    {value:"立体几何",label:"立体几何",children:[
+      {value:134,label:"基本立体图形",analysis:"柱、锥、台、球结构特征。"},
+      {value:135,label:"表面积与体积",analysis:"记忆公式与应用。"},
+      {value:136,label:"空间点线面关系",analysis:"点线面位置关系判断。"},
+      {value:137,label:"空间平行判定",analysis:"线面平行定理应用。"},
+      {value:138,label:"空间垂直判定",analysis:"垂直定理及辅助线。"},
+      {value:139,label:"线线角",analysis:"异面直线所成角。"},
+      {value:140,label:"线面角",analysis:"线面角计算。"},
+      {value:141,label:"面面角",analysis:"二面角计算。"},
+      {value:142,label:"空间距离",analysis:"常用等体积法。"},
+      {value:168,label:"立体几何小题综合",analysis:"选择填空题综合考查空间想象与基本定理。"},
+      {value:169,label:"立体几何解答题综合",analysis:"空间角、距离与证明综合题。"}
+    ]},
+    {value:"概率与统计",label:"概率与统计",children:[
+      {value:143,label:"随机抽样",analysis:"考查分层抽样与简单随机抽样。"},
+      {value:144,label:"用样本估计总体",analysis:"统计图与数字特征计算。"},
+      {value:145,label:"随机事件与概率",analysis:"古典概型概率计算。"},
+      {value:170,label:"计数原理",analysis:"加法原理与乘法原理。"},
+      {value:164,label:"排列与组合",analysis:"模型识别是难点。"},
+      {value:165,label:"二项式定理",analysis:"固定题型。"},
+      {value:166,label:"条件概率",analysis:"概率模型理解。"},
+      {value:171,label:"离散型随机变量分布列",analysis:"概率分布建立。"},
+      {value:172,label:"随机变量数字特征",analysis:"期望与方差计算。"},
+      {value:173,label:"二项分布与超几何分布",analysis:"常见概率分布模型。"},
+      {value:174,label:"正态分布",analysis:"正态曲线及概率估计。"},
+      {value:175,label:"统计相关性",analysis:"散点图与相关关系。"},
+      {value:167,label:"一元线性回归模型",analysis:"回归直线应用。"},
+      {value:176,label:"列联表与独立性检验",analysis:"分类数据统计推断。"},
+      {value:146,label:"概率统计综合",analysis:"综合应用题。"}
+    ]},
+    {value:"数列",label:"数列",children:[
+      {value:147,label:"数列概念",analysis:"基础概念题。"},
+      {value:148,label:"等差数列",analysis:"通项与求和公式。"},
+      {value:149,label:"等比数列",analysis:"性质与模型识别。"},
+      {value:150,label:"数列求通项",analysis:"递推关系求通项。"},
+      {value:151,label:"数列求和",analysis:"裂项与错位相减。"},
+      {value:154,label:"数列综合",analysis:"数列综合题训练。"}
+    ]},
+    {value:"导数",label:"导数",children:[
+      {value:155,label:"导数概念",analysis:"函数变化率与切线问题。"},
+      {value:156,label:"导数运算",analysis:"函数求导。"},
+      {value:157,label:"导数中的二次函数",analysis:"分类讨论。"},
+      {value:158,label:"导数研究函数",analysis:"单调性与极值。"},
+      {value:159,label:"恒成立求参数",analysis:"参数范围。"},
+      {value:160,label:"导数证明不等式",analysis:"放缩与构造。"},
+      {value:161,label:"零点问题",analysis:"函数零点。"},
+      {value:162,label:"双零点问题",analysis:"参数讨论。"},
+      {value:163,label:"极值点问题",analysis:"极值判断。"},
+      {value:177,label:"导数综合",analysis:"导数压轴题。"}
+    ]},
+    {value:"解析几何",label:"解析几何",children:[
+      {value:178,label:"直线方程",analysis:"斜率与方程。"},
+      {value:179,label:"直线交点与距离",analysis:"距离公式应用。"},
+      {value:180,label:"直线综合",analysis:"直线综合题。"},
+      {value:181,label:"圆的方程",analysis:"圆心半径计算。"},
+      {value:182,label:"直线与圆位置关系",analysis:"相交相切判断。"},
+      {value:183,label:"直线与圆综合",analysis:"解析几何综合题。"},
+      {value:184,label:"椭圆",analysis:"椭圆性质。"},
+      {value:185,label:"双曲线",analysis:"渐近线性质。"},
+      {value:186,label:"抛物线",analysis:"焦点准线性质。"},
+      {value:187,label:"离心率问题",analysis:"参数求解。"},
+      {value:188,label:"弦中点问题",analysis:"斜率关系。"},
+      {value:189,label:"轨迹问题",analysis:"求轨迹方程。"},
+      {value:190,label:"弦长与面积",analysis:"弦长公式。"},
+      {value:191,label:"定点定值问题",analysis:"压轴题型。"},
+      {value:192,label:"角度与斜率",analysis:"直线夹角。"},
+      {value:193,label:"圆锥曲线综合",analysis:"解析几何压轴题。"}
+    ]}
+  ]},
+  {value:"高中语文",label:"高中语文",children:[
+    {value:"小说阅读",label:"小说阅读",children:[
+      {value:202,label:"小说阅读之人物塑造手法",analysis:"高考高频考点(约6分)，精准概括人物核心特质。"},
+      {value:203,label:"小说阅读之情节安排手法",analysis:"重点讲解悬念、伏笔、照应等情节技巧。"},
+      {value:204,label:"小说阅读之环境描写手法",analysis:"分析环境与人物、情节、主题的综合关系。"},
+      {value:205,label:"小说阅读之人物形象与心理变化",analysis:"训练人物形象概括与心理变化分析。"}
+    ]},
+    {value:"散文阅读",label:"散文阅读",children:[
+      {value:212,label:"散文阅读之结构思路分析",analysis:"重点分析线索、层次与结构方式。"},
+      {value:213,label:"散文阅读之情感与主旨概括",analysis:"训练情感变化与主旨提炼能力。"},
+      {value:214,label:"散文阅读之语言特色赏析",analysis:"重点分析语言风格与表达效果。"}
+    ]},
+    {value:"文言文阅读",label:"文言文阅读",children:[
+      {value:218,label:"文言文实词与虚词专项",analysis:"系统梳理高频实虚词，是理解全文的基础。"},
+      {value:219,label:"文言文翻译方法与规范",analysis:"讲解直译为主、意译为辅的翻译原则。"},
+      {value:220,label:"文言文断句与理解",analysis:"重点训练语感与句式判断。"}
+    ]},
+    {value:"古诗鉴赏",label:"古诗鉴赏",children:[
+      {value:225,label:"古诗鉴赏之意象与情感",analysis:"分析意象组合与情感表达，高考高频考点。"},
+      {value:226,label:"古诗鉴赏之表现手法",analysis:"讲解借景抒情、对比、用典等，高考约6分。"},
+      {value:227,label:"古诗鉴赏之语言与风格",analysis:"分析炼字、风格特征，需精准表达。"}
+    ]},
+    {value:"写作",label:"写作",children:[
+      {value:231,label:"议论文审题与立意",analysis:"决定作文上限，学生常出现偏题问题。"},
+      {value:232,label:"议论文结构与论证方法",analysis:"训练总分总、层进式结构，高考核心能力。"},
+      {value:233,label:"议论文素材运用与论据分析",analysis:"解决素材堆砌、不分析的问题。"}
+    ]}
+  ]},
+  {value:"高中英语",label:"高中英语",children:[
+    {value:"语法专题",label:"语法专题",children:[
+      {value:302,label:"动词的考点",analysis:"复习动词分类与时态用法，高考语法填空高频考点。"},
+      {value:303,label:"认识非谓语动词",analysis:"区分谓语与非谓语动词，讲解不定式、动名词等用法。"},
+      {value:304,label:"高考必考从句之定语从句1",analysis:"掌握关系词(who、whom、which、that、whose)基本用法。"},
+      {value:305,label:"高考必考从句之定语从句2",analysis:"复习关系词(as、where、when、why)用法及高频考点。"},
+      {value:306,label:"高考必考从句之名词性从句1",analysis:"理解名词性从句定义与分类。"},
+      {value:307,label:"高考必考从句之名词性从句2",analysis:"复习复合连接词及it作形式主宾语的用法。"}
+    ]},
+    {value:"完形填空",label:"完形填空",children:[
+      {value:321,label:"完形填空之词性策略1",analysis:"讲解动词和名词的解题方法。"},
+      {value:322,label:"完形填空之词性策略2",analysis:"讲解形容词/副词、连词的解题方法及词汇辨析。"},
+      {value:323,label:"完形填空综合训练",analysis:"复习各词性解题方法，通过实战练习综合运用。"}
+    ]},
+    {value:"阅读理解",label:"阅读理解",children:[
+      {value:329,label:"阅读理解之细节题训练",analysis:"掌握定位原文关键信息、对比选项方法。"},
+      {value:330,label:"阅读理解之主旨题训练",analysis:"训练段落主旨题、文章主旨题、最佳标题题。"},
+      {value:333,label:"阅读理解之猜词与因果题",analysis:"掌握猜词方法及因果关系分析思路。"}
+    ]},
+    {value:"读后续写",label:"读后续写",children:[
+      {value:338,label:"读后续写之动作描述",analysis:"梳理动作描述思路，运用丰富动词及句式。"},
+      {value:339,label:"读后续写之情绪表达",analysis:"学会判断续写情绪走向，掌握情绪表达方法。"}
+    ]}
+  ]},
+  {value:"高中物理",label:"高中物理",children:[
+    {value:"直线运动",label:"直线运动",children:[
+      {value:402,label:"运动的描述及概念性习题",analysis:"建立描述物体运动的基本概念框架。"},
+      {value:403,label:"匀变速直线运动规律及应用",analysis:"掌握v-t图像分析，是力学基础。"}
+    ]},
+    {value:"力与运动",label:"力与运动",children:[
+      {value:411,label:"力的概念及常见力分析",analysis:"重力、弹力、摩擦力综合分析。"},
+      {value:412,label:"牛顿三定律及应用",analysis:"建立动力学基本模型。"},
+      {value:413,label:"整体法与隔离法",analysis:"多体问题分析方法。"}
+    ]},
+    {value:"能量与动量",label:"能量与动量",children:[
+      {value:421,label:"功与功率",analysis:"功的计算及功率应用。"},
+      {value:422,label:"动能定理与机械能守恒",analysis:"能量方法解题，高考重点。"},
+      {value:423,label:"动量与冲量",analysis:"动量定理与动量守恒定律。"}
+    ]},
+    {value:"电场与磁场",label:"电场与磁场",children:[
+      {value:431,label:"电场力做功与电势能",analysis:"库仑力与电场强度应用。"},
+      {value:432,label:"匀强电场中的运动",analysis:"带电粒子在电场中运动规律。"},
+      {value:441,label:"安培力与洛伦兹力",analysis:"磁场对电流和运动电荷的作用。"},
+      {value:442,label:"电磁感应",analysis:"法拉第电磁感应定律应用。"}
+    ]}
+  ]},
+  {value:"高中化学",label:"高中化学",children:[
+    {value:"基础理论",label:"基础理论",children:[
+      {value:501,label:"原子结构与元素周期律",analysis:"元素周期表规律，高考必考。"},
+      {value:502,label:"化学键与物质结构",analysis:"离子键、共价键判断。"},
+      {value:503,label:"化学反应速率与平衡",analysis:"影响因素与平衡移动分析。"}
+    ]},
+    {value:"有机化学",label:"有机化学",children:[
+      {value:511,label:"有机物的命名与结构",analysis:"官能团识别与IUPAC命名。"},
+      {value:512,label:"烃类",analysis:"烷烃、烯烃、炔烃性质与反应。"},
+      {value:513,label:"含氧有机物",analysis:"醇、醛、酸、酯性质与转化。"}
+    ]},
+    {value:"无机化学",label:"无机化学",children:[
+      {value:521,label:"非金属及其化合物",analysis:"氯、氮、硫、碳化学性质。"},
+      {value:522,label:"金属及其化合物",analysis:"钠、铝、铁等金属化学性质。"}
+    ]}
+  ]},
+  {value:"高中生物",label:"高中生物",children:[
+    {value:"分子与细胞",label:"分子与细胞",children:[
+      {value:601,label:"细胞的分子组成",analysis:"蛋白质、核酸等生物大分子。"},
+      {value:602,label:"细胞结构与功能",analysis:"各细胞器功能及协调关系。"},
+      {value:603,label:"细胞的生命历程",analysis:"细胞增殖、分化、癌变等。"}
+    ]},
+    {value:"遗传与进化",label:"遗传与进化",children:[
+      {value:611,label:"DNA的结构与复制",analysis:"双螺旋结构与半保留复制。"},
+      {value:612,label:"基因的表达",analysis:"转录与翻译过程分析。"},
+      {value:613,label:"遗传规律",analysis:"分离定律与自由组合定律。"},
+      {value:614,label:"伴性遗传",analysis:"X染色体连锁遗传分析。"}
+    ]}
+  ]},
+  {value:"高中政治",label:"高中政治",children:[
+    {value:"必修一经济生活",label:"经济生活",children:[
+      {value:701,label:"商品与货币",analysis:"商品的基本属性，货币的本质与职能。"},
+      {value:702,label:"价格与消费",analysis:"供求关系、价格变动对消费的影响。"},
+      {value:703,label:"企业与劳动者",analysis:"企业经营与劳动者权益。"}
+    ]},
+    {value:"必修二政治生活",label:"政治生活",children:[
+      {value:711,label:"国家与公民",analysis:"人民民主专政与公民权利义务。"},
+      {value:712,label:"政府与民主",analysis:"政府职能与依法行政。"}
+    ]}
+  ]},
+  {value:"高中历史",label:"高中历史",children:[
+    {value:"中国古代史",label:"中国古代史",children:[
+      {value:801,label:"先秦至秦汉政治制度",analysis:"分封制、郡县制的演变。"},
+      {value:802,label:"中国古代经济",analysis:"农业、手工业、商业发展。"},
+      {value:803,label:"中国古代文化",analysis:"儒家思想与科技文化成就。"}
+    ]},
+    {value:"中国近现代史",label:"中国近现代史",children:[
+      {value:811,label:"近代中国的民族危机",analysis:"鸦片战争到五四运动的历史进程。"},
+      {value:812,label:"中国革命与建设",analysis:"新民主主义革命与社会主义建设。"}
+    ]},
+    {value:"世界史",label:"世界史",children:[
+      {value:821,label:"古希腊罗马文明",analysis:"民主政治与法律传统。"},
+      {value:822,label:"近现代世界",analysis:"工业革命、两次世界大战、冷战。"}
+    ]}
+  ]},
+  {value:"高中地理",label:"高中地理",children:[
+    {value:"自然地理",label:"自然地理",children:[
+      {value:901,label:"地球运动",analysis:"昼夜长短变化、正午太阳高度计算。"},
+      {value:902,label:"大气运动",analysis:"热力环流、三圈环流与气候类型。"},
+      {value:903,label:"水循环与水资源",analysis:"水循环过程与水资源合理利用。"},
+      {value:904,label:"地貌与地质作用",analysis:"内外力作用与地貌类型分析。"}
+    ]},
+    {value:"人文地理",label:"人文地理",children:[
+      {value:911,label:"人口与城市",analysis:"人口增长规律、城镇化问题。"},
+      {value:912,label:"产业区位分析",analysis:"农业、工业、服务业区位因素。"},
+      {value:913,label:"区域发展",analysis:"区域差异与区域联系。"}
+    ]}
+  ]},
+  {value:"初中数学",label:"初中数学",children:[
+    {value:"代数",label:"代数",children:[
+      {value:1001,label:"整式运算",analysis:"同类项合并与乘法公式。"},
+      {value:1002,label:"因式分解",analysis:"提公因式法与公式法。"},
+      {value:1003,label:"分式与分式方程",analysis:"分式化简与方程求解。"},
+      {value:1004,label:"一元二次方程",analysis:"求解方法：分解因式、公式法、配方法。"},
+      {value:1005,label:"不等式与不等式组",analysis:"不等式基本性质与解集。"}
+    ]},
+    {value:"函数",label:"函数",children:[
+      {value:1011,label:"一次函数",analysis:"图象与性质，与一元一次方程关系。"},
+      {value:1012,label:"反比例函数",analysis:"图象特征与实际应用。"},
+      {value:1013,label:"二次函数",analysis:"抛物线顶点、对称轴与最值。"}
+    ]},
+    {value:"几何",label:"几何",children:[
+      {value:1021,label:"全等三角形",analysis:"四种判定方法与性质应用。"},
+      {value:1022,label:"相似三角形",analysis:"判定条件与比例关系。"},
+      {value:1023,label:"圆的性质",analysis:"圆心角、弧、弦、切线关系。"},
+      {value:1024,label:"四边形",analysis:"平行四边形、矩形、菱形、正方形。"}
+    ]},
+    {value:"统计与概率",label:"统计与概率",children:[
+      {value:1031,label:"统计图表",analysis:"折线图、条形图、扇形图分析。"},
+      {value:1032,label:"概率基础",analysis:"随机事件概率计算。"}
+    ]}
+  ]},
+  {value:"初中语文",label:"初中语文",children:[
+    {value:"阅读理解",label:"阅读理解",children:[
+      {value:1101,label:"现代文阅读",analysis:"记叙文、说明文、议论文阅读技巧。"},
+      {value:1102,label:"文言文阅读",analysis:"文言词汇与句式理解。"},
+      {value:1103,label:"古诗词鉴赏",analysis:"意象、情感与手法分析。"}
+    ]},
+    {value:"写作",label:"写作",children:[
+      {value:1111,label:"记叙文写作",analysis:"叙事结构与细节描写。"},
+      {value:1112,label:"说明文写作",analysis:"说明顺序与说明方法。"}
+    ]},
+    {value:"基础知识",label:"基础知识",children:[
+      {value:1121,label:"字词积累",analysis:"常见字词识记与运用。"},
+      {value:1122,label:"病句修改",analysis:"六类病句类型识别与修改。"},
+      {value:1123,label:"名句默写",analysis:"必背篇目积累。"}
+    ]}
+  ]},
+  {value:"初中英语",label:"初中英语",children:[
+    {value:"语法",label:"语法",children:[
+      {value:1201,label:"时态专项",analysis:"8种常用时态用法与辨析。"},
+      {value:1202,label:"句型结构",analysis:"简单句五种基本句型。"},
+      {value:1203,label:"词性变化",analysis:"词形变化规律与用法。"}
+    ]},
+    {value:"读写",label:"读写",children:[
+      {value:1211,label:"阅读理解",analysis:"细节题、主旨题解题技巧。"},
+      {value:1212,label:"写作训练",analysis:"书信、通知等常用文体写法。"}
+    ]}
+  ]},
+  {value:"初中物理",label:"初中物理",children:[
+    {value:"力学",label:"力学",children:[
+      {value:1301,label:"力的基本概念",analysis:"重力、弹力、摩擦力的计算。"},
+      {value:1302,label:"简单机械",analysis:"杠杆平衡与滑轮组拉力计算。"},
+      {value:1303,label:"压强与浮力",analysis:"固体液体压强与阿基米德原理。"}
+    ]},
+    {value:"光学与声学",label:"光学与声学",children:[
+      {value:1311,label:"光的折射与全反射",analysis:"折射定律与透镜成像。"},
+      {value:1312,label:"声音的产生与传播",analysis:"声速、回声与噪声控制。"}
+    ]},
+    {value:"电学",label:"电学",children:[
+      {value:1321,label:"欧姆定律",analysis:"串并联电路计算。"},
+      {value:1322,label:"电功率",analysis:"额定功率与实际功率计算。"}
+    ]}
+  ]}
+];
+
+// Grade → subjects mapping
+const V24_FALLBACK_GRADE_SUBJECTS = {
+  '初一':['语文','数学','英语','物理','化学','生物','历史','地理','政治'],
+  '初二':['语文','数学','英语','物理','化学','生物','历史','地理','政治'],
+  '初三':['语文','数学','英语','物理','化学','生物','历史','地理','政治'],
+  '高一':['语文','数学','英语','物理','化学','生物','政治','历史','地理'],
+  '高二':['语文','数学','英语','物理','化学','生物','政治','历史','地理'],
+  '高三':['语文','数学','英语','物理','化学','生物','政治','历史','地理'],
+};
+
+// Subject → KB node key
+const SUBJECT_TO_KB = {
+  '高中数学':'高中数学','高中语文':'高中语文','高中英语':'高中英语',
+  '高中物理':'高中物理','高中化学':'高中化学','高中生物':'高中生物',
+  '高中政治':'高中政治','高中历史':'高中历史','高中地理':'高中地理',
+  '初中数学':'初中数学','初中语文':'初中语文','初中英语':'初中英语',
+  '初中物理':'初中物理',
+};
+
+const V24_FALLBACK_PERF_OPTIONS = [
+  "上课状态积极，","注意力非常集中，","对新知识接受度高，","思维敏捷，反应迅速，",
+  "回答问题准确率高，","能够主动表达想法，","遇到困难能尝试独立解决，",
+  "愿意与老师互动交流，","能够举一反三，","上课积极性有待提高，",
+  "注意力有时候会分散，","对新知识的接受和运用不够熟练，",
+  "逻辑能力需要继续加强，","回答问题不够自信，","计算不够细心，",
+  "遇到难题容易退缩，","比较拘束，和老师互动少，",
+];
+
+const V24_FALLBACK_HW_LIST = [
+  "完成课后配套练习","整理并订正错题","预习下节课内容",
+  "背诵今日所学重点","整理构建思维导图",
+];
+
+// 字段与外部配置文件的映射（外部优先，页面内兜底）
+// - 学习内容 / 下节课计划: knowledge-base.js -> KNOWLEDGE_BASE
+// - 互动情况: config.js -> PERFORMANCE_OPTIONS
+// - 作业选项: config.js -> HOMEWORK_LIST
+// - 学科列表: config.js -> CONFIG.subjects
+const V24_CONFIG = (typeof CONFIG !== 'undefined') ? CONFIG : null;
+const V24_KNOWLEDGE_BASE = (typeof KNOWLEDGE_BASE !== 'undefined' && Array.isArray(KNOWLEDGE_BASE) && KNOWLEDGE_BASE.length)
+  ? KNOWLEDGE_BASE
+  : V24_FALLBACK_KNOWLEDGE_BASE;
+const V24_PERF_OPTIONS = (typeof PERFORMANCE_OPTIONS !== 'undefined' && Array.isArray(PERFORMANCE_OPTIONS) && PERFORMANCE_OPTIONS.length)
+  ? PERFORMANCE_OPTIONS
+  : V24_FALLBACK_PERF_OPTIONS;
+const V24_HW_LIST = (typeof HOMEWORK_LIST !== 'undefined' && Array.isArray(HOMEWORK_LIST) && HOMEWORK_LIST.length)
+  ? HOMEWORK_LIST
+  : V24_FALLBACK_HW_LIST;
+const V24_SUBJECTS = (V24_CONFIG && Array.isArray(V24_CONFIG.subjects) && V24_CONFIG.subjects.length)
+  ? V24_CONFIG.subjects.slice()
+  : ['语文','数学','英语','物理','化学','生物','政治','历史','地理'];
+const GRADE_SUBJECTS = Object.fromEntries(
+  Object.keys(V24_FALLBACK_GRADE_SUBJECTS).map(grade => [grade, V24_SUBJECTS.slice()])
+);
+
+// ════════════════════════════════════════════
+// APP STATE
+// ════════════════════════════════════════════
+const S = {
+  name:'', grade:'', subject:'', hours:'2', date:'',
+  tone:'温暖鼓励', dir:'综合评价',
+  curTopics:[], nxtTopics:[],  // [{value,label,group}]
+  tags:[], tagDetails:{},
+  mastery:null,
+  sugg:'',
+  useBook:false, bkName:'', bkStart:'', bkEnd:'', bkUnit:'',
+  hw:[],
+  history:[], delTarget:null, detailRec:null,
+  addType:null,
+  _activeGrp:{ cur:'', nxt:'' },
+};
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+
+// Position a fixed dropdown under its trigger element
+function positionFixed(popup, trigger) {
+  const r = trigger.getBoundingClientRect();
+  popup.style.top  = (r.bottom + 4) + 'px';
+  popup.style.left = r.left + 'px';
+  // Prevent going off right edge
+  const pw = popup.offsetWidth || 290;
+  const vw = window.innerWidth;
+  if (r.left + pw > vw - 8) {
+    popup.style.left = Math.max(8, vw - pw - 8) + 'px';
+  }
+  // Prevent going off bottom
+  const ph = popup.offsetHeight || 300;
+  const vh = window.innerHeight;
+  if (r.bottom + 4 + ph > vh - 8) {
+    popup.style.top = Math.max(8, r.top - ph - 4) + 'px';
+  }
+}
+
+function init(){
+  buildCSGrade(); buildCSSubject(); buildCSTone();
+  renderHwList(); renderIntDD();
+  loadHistory(); renderLog();
+  dpSelectToday();
+  document.addEventListener('click', globalClose);
+}
+
+function globalClose(e){
+  if(!e.target.closest('.csel')) closeAllCS();
+  if(!e.target.closest('.datepick')) closeDP();
+  if(!e.target.closest('#hp-cur')) closeHP('cur');
+  if(!e.target.closest('#hp-nxt')) closeHP('nxt');
+  if(!e.target.closest('.int-dd-wrap')) closeIntDD();
+}
+
+// ════════════════════════════════════════════
+// CUSTOM SELECT
+// ════════════════════════════════════════════
+function toggleCS(id){
+  const dd = document.getElementById('csd-'+id);
+  const tr = document.getElementById('cst-'+id);
+  if(tr.classList.contains('disabled')) return;
+  const isOpen = dd.classList.contains('open');
+  closeAllCS();
+  if(!isOpen){
+    dd.classList.add('open'); tr.classList.add('open');
+    document.getElementById('csa-'+id)?.classList.add('open');
+    // Position fixed under trigger (setTimeout ensures element has layout)
+    setTimeout(()=>{ dd.style.width = tr.offsetWidth + 'px'; positionFixed(dd, tr); }, 0);
+    const s = dd.querySelector('.csel-search');
+    if(s) setTimeout(()=>s.focus(),30);
+  }
+}
+function closeAllCS(){
+  document.querySelectorAll('.csel-dd.open').forEach(el=>el.classList.remove('open'));
+  document.querySelectorAll('.csel-trigger.open').forEach(el=>el.classList.remove('open'));
+  document.querySelectorAll('.csel-arr.open').forEach(el=>el.classList.remove('open'));
+}
+function csSelect(id, val, label){
+  document.querySelectorAll(`#csl-${id} .csel-opt`).forEach(o=>{
+    o.classList.toggle('sel', o.dataset.val===String(val));
+    o.querySelector('.csel-opt-check').innerHTML = o.dataset.val===String(val) ?
+      '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '';
+  });
+  const v = document.getElementById('csv-'+id);
+  v.innerHTML = ''; v.textContent = label;
+  document.getElementById('csd-'+id)?.classList.remove('open');
+  document.getElementById('cst-'+id)?.classList.remove('open');
+  document.getElementById('csa-'+id)?.classList.remove('open');
+}
+function makeCSOption(id, val, label, onclick){
+  const el = document.createElement('div');
+  el.className = 'csel-opt';
+  el.dataset.val = String(val);
+  el.innerHTML = `<div class="csel-opt-check"></div> ${label}`;
+  el.addEventListener('click', onclick);
+  return el;
+}
+
+// buildCSHours removed (field deleted)
+
+// ── Grade ──
+function buildCSGrade(){
+  const list = document.getElementById('csl-grade');
+  Object.keys(GRADE_SUBJECTS).forEach(g=>{
+    list.appendChild(makeCSOption('grade', g, g, ()=>{
+      S.grade = g;
+      csSelect('grade', g, g);
+      // Reset topics when grade changes (subject stays)
+      S.curTopics=[]; S.nxtTopics=[];
+      buildHP('cur'); buildHP('nxt');
+      renderHPPills('cur'); renderHPPills('nxt');
+      tick();
+    }));
+  });
+}
+
+// ── Subject ── (independent, no cascade needed from grade)
+const ALL_SUBJECTS = V24_SUBJECTS;
+function buildCSSubject(){
+  const list = document.getElementById('csl-subject');
+  list.innerHTML = '';
+  ALL_SUBJECTS.forEach(sub=>{
+    list.appendChild(makeCSOption('subject', sub, sub, ()=>{
+      S.subject = sub;
+      csSelect('subject', sub, sub);
+      // Rebuild topic pickers (filter by grade+subject)
+      S.curTopics=[]; S.nxtTopics=[];
+      buildHP('cur'); buildHP('nxt');
+      renderHPPills('cur'); renderHPPills('nxt');
+      tick();
+    }));
+  });
+}
+
+// ── Tone ──
+function buildCSTone(){
+  const list = document.getElementById('csl-tone');
+  ['温暖鼓励','严肃认真','轻松活泼','专业正式'].forEach(t=>{
+    list.appendChild(makeCSOption('tone', t, t, ()=>{
+      S.tone = t;
+      csSelect('tone', t, t);
+    }));
+  });
+  csSelect('tone','温暖鼓励','温暖鼓励');
+}
+
+// ════════════════════════════════════════════
+// DATE PICKER
+// ════════════════════════════════════════════
+const DP = {y:0, m:0, sel:null};
+
+function dpSelectToday(){
+  const t = new Date();
+  DP.y=t.getFullYear(); DP.m=t.getMonth(); DP.sel={y:DP.y,m:DP.m,d:t.getDate()};
+  applyDate();
+  // Show initial preview immediately
+  setTimeout(()=>tick(), 50);
+}
+function applyDate(){
+  if(!DP.sel) return;
+  const {y,m,d} = DP.sel;
+  const str = y+'/'+(m+1).toString().padStart(2,'0')+'/'+d.toString().padStart(2,'0');
+  S.date = str;
+  const txt = document.getElementById('dp-text');
+  txt.textContent = str; txt.classList.remove('ph');
+  document.getElementById('dp-clear').style.display='';
+  renderDP(); tick();
+}
+function toggleDP(){
+  const p = document.getElementById('dp-popup');
+  const t = document.getElementById('dp-trigger');
+  const was = p.classList.contains('open');
+  closeAllCS(); closeHP('cur'); closeHP('nxt'); closeIntDD();
+  if(!was){
+    p.classList.add('open'); t.classList.add('open'); renderDP();
+    // Set width to match trigger, then position
+    setTimeout(()=>{ p.style.width = t.offsetWidth + 'px'; positionFixed(p, t); }, 0);
+  } else closeDP();
+}
+function closeDP(){
+  document.getElementById('dp-popup').classList.remove('open');
+  document.getElementById('dp-trigger').classList.remove('open');
+}
+function clearDP(e){
+  e.stopPropagation();
+  S.date=''; DP.sel=null;
+  const txt=document.getElementById('dp-text');
+  txt.textContent='选择上课日期'; txt.classList.add('ph');
+  document.getElementById('dp-clear').style.display='none';
+  tick();
+}
+function dpNav(d){ DP.m+=d; if(DP.m>11){DP.m=0;DP.y++;} if(DP.m<0){DP.m=11;DP.y--;} renderDP();}
+function dpToday(){ const t=new Date(); DP.y=t.getFullYear(); DP.m=t.getMonth(); DP.sel={y:DP.y,m:DP.m,d:t.getDate()}; applyDate(); closeDP();}
+function renderDP(){
+  const months=['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+  document.getElementById('dp-ym').textContent = DP.y+'年 '+months[DP.m];
+  const c = document.getElementById('dp-days'); c.innerHTML='';
+  const fd = new Date(DP.y,DP.m,1).getDay();
+  const dim = new Date(DP.y,DP.m+1,0).getDate();
+  const today = new Date();
+  for(let i=0;i<fd;i++){const b=document.createElement('button');b.className='dp-day dp-empty';c.appendChild(b);}
+  for(let d=1;d<=dim;d++){
+    const b=document.createElement('button'); b.className='dp-day'; b.textContent=d;
+    const isToday=today.getFullYear()===DP.y&&today.getMonth()===DP.m&&today.getDate()===d;
+    const isSel=DP.sel&&DP.sel.y===DP.y&&DP.sel.m===DP.m&&DP.sel.d===d;
+    if(isToday) b.classList.add('dp-today');
+    if(isSel) b.classList.add('dp-sel');
+    b.addEventListener('click',()=>{DP.sel={y:DP.y,m:DP.m,d}; applyDate(); closeDP();});
+    c.appendChild(b);
+  }
+}
+
+// ════════════════════════════════════════════
+// HIERARCHICAL PICKER
+// ════════════════════════════════════════════
+function getKBNode(){
+  if(!S.grade||!S.subject) return null;
+  const gradePrefix = S.grade.startsWith('初') ? '初中' : '高中';
+  const key = gradePrefix + S.subject;
+  return V24_KNOWLEDGE_BASE.find(n=>n.value===key||n.label===key) || null;
+}
+
+function buildHP(w){
+  const node = getKBNode();
+  const bodyEl = document.getElementById('hpbody-'+w);
+  if(!bodyEl) return;
+  if(!node || !node.children){
+    bodyEl.innerHTML = '<div class="hpick-items" style="flex:1"><div class="hpick-empty" style="padding:20px;text-align:center;font-size:13px;color:var(--t4)">请先在基本信息中选择年级和学科</div></div>';
+    S._activeGrp[w] = '';
+    return;
+  }
+  // Build left group list + right items
+  bodyEl.innerHTML = '';
+  const groups = node.children;
+  const leftEl = document.createElement('div');
+  leftEl.className = 'hpick-groups';
+  leftEl.id = 'hpgl-'+w;
+  const rightEl = document.createElement('div');
+  rightEl.className = 'hpick-items';
+  rightEl.id = 'hpri-'+w;
+  bodyEl.appendChild(leftEl);
+  bodyEl.appendChild(rightEl);
+  // Build group items
+  groups.forEach((grp,i)=>{
+    const el = document.createElement('div');
+    el.className = 'hpick-grp-item' + (i===0?' active':'');
+    el.dataset.grp = grp.value;
+    const arr = w==='cur'?S.curTopics:S.nxtTopics;
+    const selCount = arr.filter(t=>t.group===grp.label).length;
+    const totalCnt = grp.children ? grp.children.length : 0;
+    const allSel = totalCnt > 0 && selCount === totalCnt;
+    el.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${grp.label}</span>
+      <span class="grp-chk" data-w="${w}" data-grpv="${grp.value}" data-grpl="${grp.label.replace(/"/g,'&quot;')}"
+        onclick="event.stopPropagation();toggleHPGroup('${w}',this.dataset.grpv,this.dataset.grpl)"
+        style="display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:4px;border:1.5px solid ${allSel?'var(--blue)':'var(--border2)'};background:${allSel?'var(--blue)':'var(--surface)'};cursor:pointer;flex-shrink:0;margin-left:4px;transition:all .12s">
+        ${allSel?'<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+      </span>
+      ${selCount>0&&!allSel?`<span class="hpick-grp-badge">${selCount}</span>`:''}`;
+    // Click on group name → switch view; click on badge or group itself with Ctrl/Alt → select all
+    el.addEventListener('click',(e)=>{
+      if(e.target.closest('.grp-chk')) return;
+      document.querySelectorAll('#hpgl-'+w+' .hpick-grp-item').forEach(g=>g.classList.remove('active'));
+      el.classList.add('active');
+      S._activeGrp[w] = grp.value;
+      renderHPItems(w, grp);
+    });
+    leftEl.appendChild(el);
+  });
+  // Show first group by default
+  S._activeGrp[w] = groups[0].value;
+  renderHPItems(w, groups[0]);
+}
+
+function renderHPItems(w, grp){
+  const rightEl = document.getElementById('hpri-'+w);
+  if(!rightEl) return;
+  rightEl.innerHTML = '';
+  if(!grp.children || !grp.children.length){
+    rightEl.innerHTML = '<div class="hpick-empty">暂无知识点</div>';
+    return;
+  }
+  const arr = w==='cur'?S.curTopics:S.nxtTopics;
+  // Add "select all in group" header item
+  const allSel = grp.children.every(item=>arr.some(t=>t.value===item.value));
+  const allEl = document.createElement('div');
+  allEl.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--blue);cursor:pointer;background:var(--blue-bg);border-bottom:2px solid var(--blue-mid);position:sticky;top:0;z-index:1';
+  allEl.innerHTML=`<input type="checkbox" ${allSel?'checked':''} style="accent-color:var(--blue);width:13px;height:13px;pointer-events:none"> ${allSel?'取消全选「'+grp.label+'」':'全选「'+grp.label+'」'}（${grp.children.length}个）`;
+  allEl.addEventListener('mousedown',e=>{
+    e.preventDefault(); e.stopPropagation();
+    grp.children.forEach(item=>{
+      if(allSel){ const i=arr.findIndex(t=>t.value===item.value); if(i>-1) arr.splice(i,1); }
+      else { if(!arr.some(t=>t.value===item.value)) arr.push({value:item.value,label:item.label,group:grp.label}); }
+    });
+    renderHPItems(w,grp); renderHPPills(w); rebuildGroupBadges(w); tick();
+  });
+  rightEl.appendChild(allEl);
+  grp.children.forEach(item=>{
+    const checked = arr.some(t=>t.value===item.value);
+    const el = document.createElement('div');
+    el.className = 'hpick-item' + (checked?' on':'');
+    el.dataset.val = item.value;
+    const cb = document.createElement('input');
+    cb.type='checkbox'; cb.checked=checked;
+    el.appendChild(cb);
+    const span = document.createElement('span');
+    span.textContent = item.label;
+    el.appendChild(span);
+    el.addEventListener('mousedown',e=>{
+      e.preventDefault(); e.stopPropagation();
+      const nc=!cb.checked; cb.checked=nc;
+      toggleHPTopic(item.value, item.label, grp.label, w, nc);
+    });
+    rightEl.appendChild(el);
+  });
+}
+
+function filterHP(w, q){
+  const node = getKBNode();
+  if(!node) return;
+  const bodyEl = document.getElementById('hpbody-'+w);
+  if(!bodyEl) return;
+  if(!q){
+    // Restore hierarchical view
+    buildHP(w);
+    // Re-show the active group
+    const activeGrp = node.children.find(g=>g.value===S._activeGrp[w]) || node.children[0];
+    if(activeGrp){
+      const grpEls = document.querySelectorAll('#hpgl-'+w+' .hpick-grp-item');
+      grpEls.forEach(el=>{el.classList.toggle('active', el.dataset.grp===activeGrp.value);});
+      renderHPItems(w, activeGrp);
+    }
+    return;
+  }
+  // Search: flat list
+  bodyEl.innerHTML = '';
+  const flatEl = document.createElement('div');
+  flatEl.className = 'hpick-items';
+  flatEl.style.flex = '1';
+  const arr = w==='cur'?S.curTopics:S.nxtTopics;
+  let found = 0;
+  node.children.forEach(grp=>{
+    if(!grp.children) return;
+    grp.children.forEach(item=>{
+      if(item.label.toLowerCase().includes(q.toLowerCase())){
+        const checked = arr.some(t=>t.value===item.value);
+        const el = document.createElement('div');
+        el.className = 'hpick-flat-item' + (checked?' on':'');
+        el.innerHTML = `<input type="checkbox" ${checked?'checked':''} style="accent-color:var(--blue);width:13px;height:13px;flex-shrink:0;pointer-events:none">
+          <div><div style="font-size:13px">${item.label}</div><div class="hpick-flat-grp">${grp.label}</div></div>`;
+        el.addEventListener('mousedown',e=>{
+          e.preventDefault(); e.stopPropagation();
+          const cb=el.querySelector('input'); const nc=!cb.checked; cb.checked=nc;
+          toggleHPTopic(item.value, item.label, grp.label, w, nc);
+          el.classList.toggle('on', nc);
+        });
+        flatEl.appendChild(el);
+        found++;
+      }
+    });
+  });
+  if(!found) flatEl.innerHTML = '<div class="hpick-empty">未找到相关知识点</div>';
+  bodyEl.appendChild(flatEl);
+}
+
+function toggleHP(w){
+  const dd = document.getElementById('hpdd-'+w);
+  const tr = document.getElementById('hpt-'+w);
+  const was = dd.classList.contains('open');
+  closeAllCS(); closeDP(); closeIntDD();
+  closeHP('cur'); closeHP('nxt');
+  if(!was){
+    dd.classList.add('open'); tr.classList.add('open');
+    // Position fixed under trigger (setTimeout ensures element has layout)
+    setTimeout(()=>{ dd.style.width = tr.offsetWidth + 'px'; positionFixed(dd, tr); }, 0);
+    const s = document.getElementById('hps-'+w);
+    if(s){ s.value=''; filterHP(w,''); setTimeout(()=>s.focus(),25); }
+  }
+}
+function closeHP(w){
+  document.getElementById('hpdd-'+w)?.classList.remove('open');
+  document.getElementById('hpt-'+w)?.classList.remove('open');
+}
+
+function toggleHPTopic(value, label, group, w, checked){
+  const arr = w==='cur'?S.curTopics:S.nxtTopics;
+  if(checked){ if(!arr.some(t=>t.value===value)) arr.push({value,label,group}); }
+  else{ const i=arr.findIndex(t=>t.value===value); if(i>-1) arr.splice(i,1); }
+  renderHPPills(w);
+  // Update group badge
+  rebuildGroupBadges(w);
+  tick();
+}
+function rebuildGroupBadges(w){
+  const arr = w==='cur'?S.curTopics:S.nxtTopics;
+  document.querySelectorAll('#hpgl-'+w+' .hpick-grp-item').forEach(el=>{
+    const grpLabel = document.getElementById('hpbody-'+w)?.querySelector(`[data-grp="${el.dataset.grp}"]`)?.textContent;
+    // Find matching group
+    const node = getKBNode();
+    if(!node) return;
+    const grp = node.children.find(g=>g.value===el.dataset.grp);
+    if(!grp) return;
+    const count = arr.filter(t=>t.group===grp.label).length;
+    const badge = el.querySelector('.hpick-grp-badge');
+    if(count>0){
+      if(badge) badge.textContent=count;
+      else el.insertAdjacentHTML('beforeend',`<span class="hpick-grp-badge">${count}</span>`);
+    } else {
+      badge?.remove();
+    }
+  });
+}
+function removeHPTopic(value, w){
+  const arr = w==='cur'?S.curTopics:S.nxtTopics;
+  const i=arr.findIndex(t=>t.value===value); if(i>-1) arr.splice(i,1);
+  // Uncheck in picker
+  const rightEl = document.getElementById('hpri-'+w);
+  rightEl?.querySelectorAll('.hpick-item').forEach(el=>{
+    if(el.dataset.val==value){ el.classList.remove('on'); el.querySelector('input').checked=false; }
+  });
+  // Also update flat search results
+  document.querySelectorAll('#hpbody-'+w+' .hpick-flat-item').forEach(el=>{
+    const cb=el.querySelector('input');
+    // We can't easily get the value here, just rebuild
+  });
+  renderHPPills(w);
+  rebuildGroupBadges(w);
+  tick();
+}
+function renderHPPills(w){
+  const arr = w==='cur'?S.curTopics:S.nxtTopics;
+  const tr = document.getElementById('hpt-'+w);
+  const ph = document.getElementById('hpph-'+w);
+  if(!tr) return;
+  tr.querySelectorAll('.hpick-pill').forEach(p=>p.remove());
+  ph.style.display = arr.length?'none':'';
+  arr.forEach(t=>{
+    const p=document.createElement('span'); p.className='hpick-pill';
+    const sv=String(t.value).replace(/'/g,"\\'");
+    p.innerHTML=`${t.label}<span class="hpick-pill-x">×</span>`;
+    p.querySelector('.hpick-pill-x').addEventListener('click', e=>{
+      e.preventDefault(); e.stopPropagation();
+      removeHPTopic(t.value, w);
+    });
+    p.addEventListener('click', e=>e.stopPropagation());
+    tr.insertBefore(p, ph);
+  });
+}
+
+// ════════════════════════════════════════════
+// CHIPS
+// ════════════════════════════════════════════
+// ── Interaction placeholder hints ──
+const PERF_PLACEHOLDERS = {
+  "上课状态积极，": "如：精神饱满，主动提问，学习热情高涨",
+  "注意力非常集中，": "如：全程专注，对每道例题都认真跟进",
+  "对新知识接受度高，": "如：第一遍讲解后就能独立尝试，接受很快",
+  "思维敏捷，反应迅速，": "如：能在1-2分钟内理清思路，举一反三",
+  "回答问题准确率高，": "如：5道练习题全部答对，步骤规范",
+  "能够主动表达想法，": "如：遇到不懂会主动追问，说出自己的解题思路",
+  "遇到困难能尝试独立解决，": "如：遇到难题先自己思考3分钟再寻求帮助",
+  "愿意与老师互动交流，": "如：积极回应老师提问，课堂氛围活跃",
+  "能够举一反三，": "如：掌握方法后能自行拓展到类似题型",
+  "上课积极性有待提高，": "如：有时需要老师提醒才开始思考，主动性待加强",
+  "注意力有时候会分散，": "如：讲解约20分钟后开始走神，需适时引导",
+  "对新知识的接受和运用不够熟练，": "如：当堂理解有难度，需要反复讲解和练习",
+  "逻辑能力需要继续加强，": "如：解题步骤跳跃，因果关系表述不清晰",
+  "回答问题不够自信，": "如：答对了但声音很小，需要鼓励才敢表达",
+  "计算不够细心，": "如：解题思路正确但计算出现符号或数字错误",
+  "遇到难题容易退缩，": "如：遇到压轴题直接说不会，需要引导拆解步骤",
+  "比较拘束，和老师互动少，": "如：老师提问时沉默，需多创造轻松互动的氛围",
+};
+
+function renderIntDD(){
+  const popup = document.getElementById('intDDPopup');
+  if(!popup) return;
+  popup.innerHTML = '';
+  V24_PERF_OPTIONS.forEach(tag=>{
+    const isSel = S.tags.includes(tag);
+    const el = document.createElement('div');
+    el.className = 'int-dd-opt' + (isSel?' sel':'');
+    el.dataset.tag = tag;
+    el.innerHTML = `<div class="int-dd-cb">${isSel?'<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</div><span>${tag}</span>`;
+    el.addEventListener('click', ()=>toggleIntTag(tag));
+    popup.appendChild(el);
+  });
+  renderIntPills();
+  renderDetailRows();
+}
+
+function toggleIntDD(){
+  const popup = document.getElementById('intDDPopup');
+  const trigger = document.getElementById('intDDTrigger');
+  const isOpen = popup.classList.contains('open');
+  closeAllCS(); closeDP(); closeHP('cur'); closeHP('nxt');
+  if(!isOpen){
+    popup.classList.add('open'); trigger.classList.add('open');
+    setTimeout(()=>{ popup.style.width = trigger.offsetWidth + 'px'; positionFixed(popup, trigger); }, 0);
+  } else closeIntDD();
+}
+function closeIntDD(){
+  document.getElementById('intDDPopup')?.classList.remove('open');
+  document.getElementById('intDDTrigger')?.classList.remove('open');
+}
+
+function toggleIntTag(tag){
+  const i = S.tags.indexOf(tag);
+  if(i===-1){ S.tags.push(tag); S.tagDetails[tag]=S.tagDetails[tag]||''; }
+  else{ S.tags.splice(i,1); delete S.tagDetails[tag]; }
+  // Update only this option visually — keep dropdown open
+  const isSel = S.tags.includes(tag);
+  const popup = document.getElementById('intDDPopup');
+  if(popup){
+    popup.querySelectorAll('.int-dd-opt').forEach(el=>{
+      if(el.dataset.tag===tag){
+        el.classList.toggle('sel', isSel);
+        el.querySelector('.int-dd-cb').innerHTML = isSel
+          ? '<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          : '';
+      }
+    });
+  }
+  renderIntPills();
+  renderDetailRows();
+  tick();
+}
+
+function renderIntPills(){
+  const trigger = document.getElementById('intDDTrigger');
+  if(!trigger) return;
+  trigger.querySelectorAll('.int-tag-pill').forEach(p=>p.remove());
+  const ph = document.getElementById('intDDPh');
+  if(!ph) return;
+  ph.style.display = S.tags.length ? 'none' : '';
+  S.tags.forEach(tag=>{
+    const p = document.createElement('span');
+    p.className = 'int-tag-pill';
+    const safe = tag.replace(/'/g,"\'");
+    p.innerHTML = `${tag}<span class="int-tag-pill-x" onclick="event.stopPropagation();removeIntTag('${safe}')">×</span>`;
+    trigger.insertBefore(p, ph);
+  });
+}
+function removeIntTag(tag){
+  S.tags = S.tags.filter(t=>t!==tag);
+  delete S.tagDetails[tag];
+  renderIntDD(); tick();
+}
+
+// Keep renderChips as alias for compatibility
+function renderChips(){ renderIntDD(); }
+function toggleChip(tag){ toggleIntTag(tag); }
+
+function renderDetailRows(){
+  const c=document.getElementById('detailRows'); if(!c) return;
+  c.innerHTML='';
+  S.tags.forEach((tag,i)=>{
+    const ph = PERF_PLACEHOLDERS[tag] || '补充具体情况…';
+    const row=document.createElement('div'); row.className='drow2';
+    row.innerHTML=`<div class="drow2-head">
+      <div class="drow2-num">${i+1}</div>
+      <div class="drow2-tag">${tag}</div>
+    </div>
+    <input type="text" placeholder="${ph}" value="${(S.tagDetails[tag]||'').replace(/"/g,'&quot;')}">`;
+    row.querySelector('input').addEventListener('input',function(){ S.tagDetails[tag]=this.value; tick(); });
+    c.appendChild(row);
+  });
+}
+
+// ════════════════════════════════════════════
+// MASTERY
+// ════════════════════════════════════════════
+function pickM(v){ S.mastery=v; document.getElementById('mslider').value=v; refreshM(); tick(); }
+function onSlider(v){ S.mastery=+v; refreshM(); tick(); }
+function clearM(){ S.mastery=null; refreshM(); tick(); }
+function refreshM(){
+  const v=S.mastery;
+  ['a','b','c','d','e'].forEach(k=>document.getElementById('mc-'+k)?.classList.remove('on'));
+  document.getElementById('mtrack').style.display=v!==null?'':'none';
+  if(v!==null){
+    const sl=document.getElementById('mslider');if(sl)sl.value=v;
+    const lv=getML(v);
+    document.getElementById('mc-'+lv.k)?.classList.add('on');
+    document.getElementById('mval').innerHTML=`<span style="color:${lv.c}">${v}%</span>`;
+    document.getElementById('mdesc').textContent=lv.d;
+  }
+}
+function getML(v){
+  if(v>=90) return{k:'a',c:'#0d9488',d:'完全掌握，理解透彻，能举一反三'};
+  if(v>=80) return{k:'b',c:'#2563eb',d:'基本掌握，整体理解良好，细节待打磨'};
+  if(v>=70) return{k:'e',c:'#0891b2',d:'大部分已掌握，个别知识点需要巩固'};
+  if(v>=50) return{k:'c',c:'#d97706',d:'约一半掌握，需要加强练习'};
+  return{k:'d',c:'#dc2626',d:'掌握较弱，建议课后重点复习'};
+}
+
+// ════════════════════════════════════════════
+// HW
+// ════════════════════════════════════════════
+function renderHwList(){
+  const c=document.getElementById('hwWrap'); c.innerHTML='';
+  V24_HW_LIST.forEach(hw=>{
+    const on=S.hw.includes(hw);
+    const el=document.createElement('div'); el.className='hw-item'+(on?' on':'');
+    el.innerHTML=`<input type="checkbox" ${on?'checked':''}> <span>${hw}</span>`;
+    el.addEventListener('click',e=>{const cb=el.querySelector('input');if(e.target!==cb)cb.checked=!cb.checked; toggleHW(hw,cb.checked);});
+    c.appendChild(el);
+  });
+}
+function toggleHW(hw,checked){ if(checked&&!S.hw.includes(hw))S.hw.push(hw); else S.hw=S.hw.filter(h=>h!==hw); renderHwList(); tick(); }
+function toggleBook(){ S.useBook=!S.useBook; document.getElementById('bookCb').checked=S.useBook; document.getElementById('bookPanel').classList.toggle('on',S.useBook); tick(); }
+
+// ════════════════════════════════════════════
+// DIRECTION
+// ════════════════════════════════════════════
+function selectDir(el){ document.querySelectorAll('.dir-chip').forEach(c=>c.classList.remove('on')); el.classList.add('on'); S.dir=el.dataset.dir; }
+
+// ════════════════════════════════════════════
+// VALIDATE & TICK
+// ════════════════════════════════════════════
+function validate(){
+  S.name=(document.getElementById('sName')?.value||'').trim();
+  S.sugg=(document.getElementById('sSugg')?.value||'').trim();
+  S.bkName=(document.getElementById('bkName')?.value||'').trim();
+  S.bkStart=(document.getElementById('bkStart')?.value||'').trim();
+  S.bkEnd=(document.getElementById('bkEnd')?.value||'').trim();
+  S.bkUnit=(document.getElementById('bkUnit')?.value||'').trim();
+  if(!S.name) return '请填写学生姓名';
+  if(!S.grade) return '请选择年级';
+  if(!S.subject) return '请选择学科';
+  if(!S.curTopics.length) return '请选择本节知识点';
+  if(!S.tags.length) return '请选择互动情况关键词';
+  for(const t of S.tags) if(!(S.tagDetails[t]||'').trim()) return `请补充「${t}」的具体描述`;
+  if(S.sugg.length<10) return '学习建议至少10字';
+  if(!S.nxtTopics.length) return '请选择下节课计划';
+  if(!S.hw.length&&!S.useBook) return '请至少布置一项作业';
+  return null;
+}
+function isReadyToCopy(){
+  return !validate();
+}
+
+function tick(){
+  S.name=(document.getElementById('sName')?.value||'').trim();
+  S.sugg=(document.getElementById('sSugg')?.value||'').trim();
+  S.bkName=(document.getElementById('bkName')?.value||'').trim();
+  S.bkStart=(document.getElementById('bkStart')?.value||'').trim();
+  S.bkEnd=(document.getElementById('bkEnd')?.value||'').trim();
+  S.bkUnit=(document.getElementById('bkUnit')?.value||'').trim();
+  
+  // Sugg counter
+  const cc=document.getElementById('suggCC');
+  if(cc){ cc.textContent=S.sugg.length+'/10 字'; cc.className='cc '+(S.sugg.length>=10?'ok':'warn'); }
+  
+  // AI button
+  const aiBtn=document.getElementById('aiSuggBtn');
+  if(aiBtn) aiBtn.disabled=!S.name||!S.grade||!S.subject||!S.tags.length;
+  
+  // Build preview (always show)
+  const text = buildText();
+  const pt=document.getElementById('pvTxt');
+  if(pt){pt.textContent=text;pt.style.display='';}
+  const pe=document.getElementById('pvEmpty');if(pe)pe.style.display='none';
+  window._previewText = text;
+  
+  // Validate
+  const err=validate();
+  const copyBtn=document.getElementById('copyBtn');
+  const archBtn=document.getElementById('archBtn');
+  const pdfBtn=document.getElementById('pdfBtn');
+  if(copyBtn) copyBtn.disabled=!!err;
+  if(archBtn) archBtn.disabled=!!err;
+  if(pdfBtn) pdfBtn.disabled=!!err;
+  const ve=document.getElementById('valErr');
+  if(ve){
+    if(err){document.getElementById('valMsg').textContent=err;ve.style.display='flex';}
+    else ve.style.display='none';
+  }
+  
+  // Steps
+  updateSteps();
+  updateProgress();
+}
+
+function buildText(){
+  const n=S.name||'___', g=S.grade||'___', sub=S.subject||'___';
+  const sugg=(document.getElementById('sSugg')?.value||S.sugg||'').trim();
+  const d=S.date||new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'});
+  let txt='';
+  txt+=`${d} ${n}同学 ${g}${sub}【课后反馈】如下：\n\n`;
+  txt+=`📖 本节学习内容：`;
+  if(S.curTopics.length){
+    txt+=S.curTopics.map(t=>t.label).join(' + ')+'\n\n';
+    txt+='💬 内容分析：';
+    S.curTopics.forEach((t,i)=>{
+      const node=findKBNode(t.value);
+      const an=node?.analysis||'';
+      txt+=(i===0?`本节课主要讲了${t.label}${an?'，'+an:'。'}`:`还学习了${t.label}${an?'，'+an:'。'}`);
+    });
+    txt+='\n\n';
+  } else { txt+='（待选择知识点）\n\n'; }
+  const perfStr=S.tags.map(t=>t+(S.tagDetails[t]||'')).join('；');
+  const mastStr=S.mastery!==null?('。'+getML(S.mastery).d+'（'+S.mastery+'%）。'):'';
+  txt+=`🔔 课堂表现与掌握程度：${perfStr||'（待选择互动情况）'}${mastStr}\n\n`;
+  txt+='📚 【课后作业】如下：\n';
+  let hwc=1;
+  if(S.useBook&&S.bkName){
+    const r=(S.bkStart||S.bkEnd)?`${S.bkStart}${S.bkEnd?'-'+S.bkEnd:''}${S.bkUnit}`:S.bkUnit;
+    txt+=`${hwc}、完成《${S.bkName}》${r}\n`; hwc++;
+  }
+  S.hw.forEach(hw=>{txt+=`${hwc}、${hw}\n`;hwc++;});
+  if(hwc===1) txt+='（请至少布置一项作业）\n';
+  txt+='\n';
+  txt+=`❤ 下节课计划：${S.nxtTopics.length?S.nxtTopics.map(t=>t.label).join(' + '):'（待选择）'}\n\n`;
+  txt+=`💡 问题与建议：${sugg||'（待填写）'}\n\n`;
+  txt+='课下复习今日【课堂笔记】，整理并完善【学员笔记】。\n⏰书面作业完成后在群内拍照提交，记忆背诵作业完成后以语音形式提交。';
+  return txt;
+}
+
+function findKBNode(value){
+  const search=(nodes)=>{
+    for(const n of nodes){
+      if(n.value===value) return n;
+      if(n.children){const f=search(n.children);if(f) return f;}
+    }
+    return null;
+  };
+  return search(V24_KNOWLEDGE_BASE);
+}
+
+function setDone(cid,nid,done,num){
+  const c=document.getElementById(cid),n=document.getElementById(nid);
+  if(!c||!n) return;
+  c.classList.toggle('done',!!done);
+  if(done) n.innerHTML='<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M2 5.5l2.5 2.5 4.5-5" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  else n.textContent=num;
+}
+function updateSteps(){
+  const sugg=S.sugg;
+  setDone('sc1','sn1',S.name&&S.grade&&S.subject,1);
+  setDone('sc2','sn2',S.curTopics.length>0,2);
+  setDone('sc3','sn3',S.tags.length&&S.tags.every(t=>(S.tagDetails[t]||'').trim()),3);
+  setDone('sc4','sn4',(S.hw.length||S.useBook)&&S.nxtTopics.length,4);
+  setDone('sc5','sn5',sugg.length>=10,5);
+}
+function updateProgress(){
+  const sugg=S.sugg;
+  const steps=[S.name&&S.grade&&S.subject,S.curTopics.length>0,S.tags.length&&S.tags.every(t=>(S.tagDetails[t]||'').trim()),S.hw.length||S.useBook,sugg.length>=10];
+  const done=steps.filter(Boolean).length;
+  const r=11, circ=2*Math.PI*r;
+  const c=document.getElementById('pgCircle');
+  if(c){c.style.strokeDashoffset=circ*(1-done/5);c.style.stroke=done===5?'#0d9488':'#2563eb';}
+  const lbl=document.getElementById('pgLabel');
+  if(lbl) lbl.textContent=done===5?'完成 ✓':done+'/5';
+}
+
+// ════════════════════════════════════════════
+// AI SUGGESTION
+// ════════════════════════════════════════════
+async function doAISugg(){
+  const btn=document.getElementById('aiSuggBtn'),btntxt=document.getElementById('aiSuggTxt');
+  btn.disabled=true;
+  btntxt.innerHTML='<span class="ai-dots-wrap"><span class="ai-d"></span><span class="ai-d"></span><span class="ai-d"></span></span> 生成中…';
+  const topicStr=S.curTopics.map(t=>t.label).join('、')||'未选择';
+  const perfStr=S.tags.map(t=>t+(S.tagDetails[t]||'')).join('；')||'未填写';
+  const mastStr=S.mastery!==null?`约${S.mastery}%，${getML(S.mastery).d}`:'未评定';
+  const p=`你是一位专业的一对一辅导教师。请根据以下课堂信息，用"${S.tone}"的语气，以"${S.dir}"为重点，为学生写一段课后学习建议（80-120字）。
+信息：学生：${S.name}，${S.grade}${S.subject}，本节内容：${topicStr}，课堂表现：${perfStr}，掌握程度：${mastStr}
+要求：直接输出建议文字，不要标题或序号，语气自然真诚，突出"${S.dir}"。`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:p}]})});
+    const d=await r.json(); const res=d.content?.map(b=>b.text||'').join('')||'';
+    if(res){document.getElementById('sSugg').value=res;S.sugg=res;toast('AI 建议生成完成','ai');}
+  }catch(e){toast('网络异常，请手动填写','err');}
+  btntxt.textContent='AI 生成建议'; btn.disabled=false; tick();
+}
+
+// ════════════════════════════════════════════
+// COPY & ARCHIVE
+// ════════════════════════════════════════════
+function doCopy(){
+  const text=window._previewText;if(!text)return;
+  navigator.clipboard.writeText(text).then(()=>toast('✓ 已复制','ok')).catch(()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('✓ 已复制','ok');});
+}
+function doArchive(){
+  const err=validate();if(err){toast('⚠ '+err,'err');return;}
+  const hw=[];if(S.useBook&&S.bkName){hw.push(`完成《${S.bkName}》${S.bkStart}${S.bkEnd?'-'+S.bkEnd:''}${S.bkUnit}`);}hw.push(...S.hw);
+  const rec={id:Date.now(),date:S.date,name:S.name,grade:S.grade,subject:S.subject,hours:S.hours,topics:S.curTopics.map(t=>t.label).join('、'),interaction:S.tags.map(t=>t+(S.tagDetails[t]||'')).join('；'),mastery:S.mastery,suggestion:S.sugg,nextTopics:S.nxtTopics.map(t=>t.label).join('、'),homework:hw.join('；'),feedback:window._previewText||''};
+  S.history.unshift(rec); saveHist(); renderLog(); toast('✓ 已归档','ok');
+}
+function saveHist(){try{localStorage.setItem('fr_v8',JSON.stringify(S.history));}catch(e){}}
+function loadHistory(){try{const r=localStorage.getItem('fr_v8');if(r)S.history=JSON.parse(r);}catch(e){}}
+
+// ════════════════════════════════════════════
+// LOG
+// ════════════════════════════════════════════
+function renderLog(){
+  // Populate name multi-select (if not already open)
+  const logNames=[...new Set(S.history.map(r=>r.name).filter(Boolean))];
+  if(document.getElementById('logNameDD')?.style.display==='none'){
+    renderLogNameList(logNames);
+  }
+  const fg=document.getElementById('logFilterGrade');
+  const gv=fg?.value||'';
+  const gprev=gv;
+  if(fg){
+    const grades=['初一','初二','初三','高一','高二','高三'];
+    fg.innerHTML='<option value="">全部年级</option>';
+    grades.forEach(g=>fg.innerHTML+=`<option value="${g}">${g}</option>`);
+    fg.value=gprev;
+  }
+  let list=S.history;
+  const selNames=S._logSelNames||[];
+  if(selNames.length) list=list.filter(r=>selNames.includes(r.name));
+  if(gv) list=list.filter(r=>r.grade===gv);
+  document.getElementById('logCount').textContent=`共 ${S.history.length} 条`;
+  document.getElementById('logTotal').textContent=`显示 ${list.length} 条`;
+  const tb=document.getElementById('logBody');tb.innerHTML='';
+  if(!list.length){tb.innerHTML='<tr><td colspan="5" class="log-empty">暂无记录</td></tr>';return;}
+  list.forEach(rec=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="white-space:nowrap;color:var(--t2)">${rec.date||'—'}</td><td><strong>${rec.name}</strong></td><td style="color:var(--t3)">${rec.grade||''}${rec.subject||''}</td><td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--t3)">${rec.topics||''}</td>
+    <td><div class="log-acts"><button class="lbtn lb-d" onclick="viewDet(${rec.id})">详情</button><button class="lbtn lb-c" onclick="copyRec(${rec.id})">复制</button><button class="lbtn lb-x" onclick="showDel(${rec.id})">删除</button></div></td>`;
+    tb.appendChild(tr);
+  });
+}
+function viewDet(id){const r=S.history.find(r=>r.id===id);if(!r)return;S.detailRec=r;
+  document.getElementById('mDetailBody').innerHTML=`<div style="margin-bottom:13px"><h4 style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t4);margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--border)">基本信息</h4><div style="display:flex;gap:8px;font-size:13px;margin-bottom:4px"><span style="color:var(--t3);min-width:60px">姓名</span><span style="font-weight:500">${r.name}</span></div><div style="display:flex;gap:8px;font-size:13px;margin-bottom:4px"><span style="color:var(--t3);min-width:60px">年级学科</span><span style="font-weight:500">${r.grade||''}${r.subject||''}</span></div><div style="display:flex;gap:8px;font-size:13px;margin-bottom:4px"><span style="color:var(--t3);min-width:60px">日期</span><span style="font-weight:500">${r.date||'—'}</span></div></div><div style="margin-bottom:13px"><h4 style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--t4);margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--border)">完整反馈</h4><div style="font-size:13px;line-height:1.9;white-space:pre-wrap;background:var(--surface2);padding:11px;border-radius:var(--rsm)">${esc(r.feedback||'暂无')}</div></div>`;
+  openM('mDetail');
+}
+function copyDetail(){if(!S.detailRec)return;navigator.clipboard.writeText(S.detailRec.feedback||'').then(()=>toast('✓ 已复制','ok'));}
+function copyRec(id){const r=S.history.find(r=>r.id===id);if(r)navigator.clipboard.writeText(r.feedback||'').then(()=>toast('✓ 已复制','ok'));}
+function showDel(id){S.delTarget=id;const r=S.history.find(r=>r.id===id);document.getElementById('delInfo').textContent=r?`学生：${r.name}  日期：${r.date||'—'}`:'';openM('mDel');}
+function confirmDel(){S.history=S.history.filter(r=>r.id!==S.delTarget);saveHist();renderLog();closeM('mDel');toast('已删除','err');}
+
+// ════════════════════════════════════════════
+// EXPORT
+// ════════════════════════════════════════════
+function doExport(){
+  const selNames=S._logSelNames||[];
+  const gv=document.getElementById('logFilterGrade')?.value||'';
+  let data=S.history;
+  if(selNames.length) data=data.filter(r=>selNames.includes(r.name));
+  if(gv) data=data.filter(r=>r.grade===gv);
+  if(!data.length){toast('暂无记录','err');return;}
+  function findLbl(label){
+    const s=(ns)=>{for(const n of ns){if(n.label===label)return n;if(n.children){const f=s(n.children);if(f)return f;}}return null;};
+    return s(V24_KNOWLEDGE_BASE);
+  }
+  const rows=data.map(r=>{
+    const topicList=(r.topics||'').split('、').filter(Boolean);
+    const analysis=topicList.map(tp=>{const nd=findLbl(tp);return nd?.analysis?tp+'：'+nd.analysis:'';}).filter(Boolean).join('；');
+    return '<tr><td>'+(r.name||'')+'</td><td>'+(r.grade||'')+'</td><td>'+((r.grade||'')+(r.subject||''))+'</td><td>'+(r.date||'')+'</td><td>'+(r.topics||'')+'</td><td>'+analysis+'</td><td>'+(r.interaction||'')+(r.mastery!=null?'；掌握：'+r.mastery+'%':'')+'</td><td>'+(r.homework||'')+'</td><td>'+(r.suggestion||'')+'</td></tr>';
+  }).join('');
+  const style='<style>body{font-family:微软雅黑;font-size:11pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #4472c4;padding:7px 9px;vertical-align:top}.ttl td{background:#dce6f1;text-align:center;font-size:15pt;font-weight:bold;color:#1f3864;border:none;padding:14px}.hdr th{background:#4472c4;color:#fff;text-align:center;font-weight:600}tr:nth-child(even) td{background:#f2f7ff}tr:nth-child(odd) td{background:#fff}</style>';
+  const tbl='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8">'+style+'</head><body><table>'
+    +'<tr class="ttl"><td colspan="9">课堂反馈记录</td></tr>'
+    +'<tr><td colspan="9" style="border:none;height:8px"></td></tr>'
+    +'<tr class="hdr"><th>学员姓名</th><th>年级</th><th>学科</th><th>上课日期</th><th>学习内容</th><th>内容分析</th><th>课堂表现与掌握程度</th><th>课后作业</th><th>问题与建议</th></tr>'
+    +rows+'</table></body></html>';
+  const blob=new Blob([tbl],{type:'application/vnd.ms-excel;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const lb=selNames.length===1?selNames[0]:selNames.length>1?selNames.join('+'):(gv||'全部');
+  a.download='课堂反馈记录_'+lb+'_'+new Date().toLocaleDateString('zh').replace(/\//g,'-')+'.xls';
+  a.click();
+  toast('✓ 已导出','ok');
+}
+
+// ════════════════════════════════════════════
+// ADD MODAL
+// ════════════════════════════════════════════
+function openModal(type){
+  S.addType=type;
+  const T={topic:'新增知识点',interaction:'新增互动关键词',homework:'新增作业选项'};
+  document.getElementById('mAddTitle').textContent=T[type];
+  let html='';
+  if(type==='topic'){
+    // Only show groups from current grade+subject selection
+    const node = getKBNode();
+    let groupHtml = '';
+    if(node && node.children){
+      const grpOpts = node.children.map(g=>`<div
+        data-val="${g.label.replace(/"/g,'&quot;')}"
+        onclick="
+          document.querySelectorAll('#_grp_list .grp-radio-item').forEach(o=>{
+            o.style.background='';o.style.color='var(--t1)';o.style.fontWeight='';
+            o.querySelector('.grp-radio-dot').style.background='var(--border2)';
+            o.querySelector('.grp-radio-dot').style.borderColor='var(--border2)';
+          });
+          this.style.background='var(--blue-bg)';this.style.color='var(--blue)';this.style.fontWeight='600';
+          this.querySelector('.grp-radio-dot').style.background='var(--blue)';
+          this.querySelector('.grp-radio-dot').style.borderColor='var(--blue)';
+          document.getElementById('_mg').value=this.dataset.val;
+          var sd=document.getElementById('_mg_selected');
+          if(sd){sd.textContent='已选：'+this.dataset.val;sd.style.display='flex';}
+        "
+        class="grp-radio-item"
+        style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13.5px;color:var(--t1);transition:background .1s;user-select:none">
+        <span class="grp-radio-dot" style="width:16px;height:16px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;transition:all .12s;background:transparent;display:inline-block"></span>
+        ${g.label}
+      </div>`).join('');
+      groupHtml = `<div id="_grp_list" style="border:1.5px solid var(--border2);border-radius:var(--rsm);max-height:200px;overflow-y:auto">${grpOpts}</div>
+      <input type="hidden" id="_mg" value="">`;
+      const grpSel = `<div id="_mg_selected" style="display:none;align-items:center;gap:6px;margin-top:7px;padding:7px 12px;background:var(--blue-bg);border:1px solid var(--blue-mid);border-radius:var(--rsm);font-size:13px;color:var(--blue);font-weight:600"></div>`;
+      groupHtml += grpSel;
+    } else {
+      groupHtml = `<div style="color:var(--t3);font-size:13px;padding:8px 0">请先在基础信息中选择年级和学科</div><input type="hidden" id="_mg" value="">`;
+    }
+    const gradeSubjectLabel = (S.grade||'') + (S.subject||'');
+    html=`<div style="margin-bottom:13px">
+      <label class="flabel" style="margin-bottom:6px;display:block">所属分组 <span class="req">*</span> <span style="font-size:11px;color:var(--t3);font-weight:400">（${gradeSubjectLabel||'请先选年级学科'}）</span></label>
+      ${groupHtml}
+    </div>
+    <div style="margin-top:13px">
+      <label class="flabel" style="margin-bottom:6px;display:block">知识点名称 <span class="req">*</span></label>
+      <input type="text" id="_mn" placeholder="输入新二级知识点名称" style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--rsm);font-size:13.5px;outline:none;color:var(--t1);background:var(--surface)">
+    </div>`;
+  }else if(type==='interaction'){
+    html=`<div><label class="flabel" style="margin-bottom:6px;display:block">关键词内容 <span class="req">*</span></label><input type="text" id="_mi" placeholder="如：逻辑思维清晰，（建议以逗号结尾）" style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--rsm);font-size:13.5px;outline:none;color:var(--t1);background:var(--surface)"><div style="font-size:11.5px;color:var(--t3);margin-top:5px">建议以逗号结尾，方便补充具体描述</div><div id="_mi_err" style="display:none;font-size:12px;color:var(--red);margin-top:5px;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8v.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> 请填写关键词内容</div></div>`;
+  }else{
+    html=`<div><label class="flabel" style="margin-bottom:6px;display:block">作业内容 <span class="req">*</span></label><input type="text" id="_mh" placeholder="如：整理今日例题解题方法" style="width:100%;padding:9px 12px;border:1.5px solid var(--border2);border-radius:var(--rsm);font-size:13.5px;outline:none;color:var(--t1);background:var(--surface)"><div id="_mh_err" style="display:none;font-size:12px;color:var(--red);margin-top:5px;align-items:center;gap:4px"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8v.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> 请填写作业内容</div></div>`;
+  }
+  document.getElementById('mAddBody').innerHTML=html;
+  openM('mAdd');
+  setTimeout(()=>{const inp=document.querySelector('#mAddBody input,#mAddBody select');if(inp)inp.focus();},80);
+}
+function confirmAdd(){
+  const t=S.addType;
+  if(t==='topic'){
+    const g=(document.getElementById('_mg')?.value||'').trim();
+    const n=(document.getElementById('_mn')?.value||'').trim();
+    // Clear previous errors
+    const mnEl=document.getElementById('_mn');
+    const grpList=document.getElementById('_grp_list');
+    if(mnEl) mnEl.style.borderColor='';
+    if(grpList) grpList.style.borderColor='';
+    document.querySelectorAll('.m-field-err').forEach(e=>e.remove());
+    if(!g){
+      if(grpList){grpList.style.borderColor='var(--red)';}
+      const errEl=document.createElement('div');errEl.className='m-field-err';
+      errEl.style.cssText='font-size:12px;color:var(--red);margin-top:5px;display:flex;align-items:center;gap:4px';
+      errEl.innerHTML='<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8v.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> 请选择所属分组';
+      grpList?.after(errEl);
+      return;
+    }
+    if(!n){
+      if(mnEl){mnEl.style.borderColor='var(--red)';}
+      const errEl=document.createElement('div');errEl.className='m-field-err';
+      errEl.style.cssText='font-size:12px;color:var(--red);margin-top:5px;display:flex;align-items:center;gap:4px';
+      errEl.innerHTML='<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/><path d="M6 4v3M6 8v.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> 请填写知识点名称';
+      mnEl?.after(errEl);
+      return;
+    }
+    // Find the group and add
+    const node=getKBNode();
+    let targetGrp=null;
+    if(node&&node.children){
+      targetGrp=node.children.find(gr=>gr.label===g||gr.value===g);
+    }
+    if(!targetGrp){
+      // Try to find globally
+      const parts=g.split('||');
+      const subjectLabel=parts.length>1?parts[0]:null;
+      const grpLabel=parts[parts.length-1];
+      for(const s of V24_KNOWLEDGE_BASE){
+        if(!subjectLabel||s.label===subjectLabel){
+          if(s.children){const gr=s.children.find(g2=>g2.label===grpLabel||g2.value===grpLabel);if(gr){targetGrp=gr;break;}}
+        }
+      }
+    }
+    if(targetGrp){
+      if(!targetGrp.children) targetGrp.children=[];
+      const newVal=Date.now();
+      targetGrp.children.push({value:newVal,label:n,analysis:'进行了详细讲解。'});
+      buildHP('cur'); buildHP('nxt');
+      toast('✓ 知识点已添加','ok');
+    } else toast('未找到分组','err');
+  }else if(t==='interaction'){
+    const miEl=document.getElementById('_mi');
+    const v=(miEl?.value||'').trim();
+    if(!v){
+      if(miEl){miEl.style.borderColor='var(--red)';}
+      const e=document.getElementById('_mi_err');if(e)e.style.display='flex';
+      return;
+    }
+    V24_PERF_OPTIONS.push(v); renderIntDD(); toast('✓ 已添加','ok');
+  }else{
+    const mhEl=document.getElementById('_mh');
+    const v=(mhEl?.value||'').trim();
+    if(!v){
+      if(mhEl){mhEl.style.borderColor='var(--red)';}
+      const e=document.getElementById('_mh_err');if(e)e.style.display='flex';
+      return;
+    }
+    V24_HW_LIST.push(v); renderHwList(); toast('✓ 已添加','ok');
+  }
+  closeM('mAdd');
+}
+
+// ════════════════════════════════════════════
+// MODAL UTILS
+// ════════════════════════════════════════════
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){
+  document.getElementById(id).classList.remove('open');
+  // Clear any inline field errors
+  document.querySelectorAll('.m-field-err').forEach(e=>e.remove());
+  const mnEl=document.getElementById('_mn');if(mnEl)mnEl.style.borderColor='';
+  const grpList=document.getElementById('_grp_list');if(grpList)grpList.style.borderColor='';
+}
+function closeMBg(e,id){if(e.target===document.getElementById(id))closeM(id);}
+
+// ════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════
+let _tt;
+function toast(msg,type='ok'){const el=document.getElementById('toast');el.textContent=msg;el.className='toast '+type+' show';clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),2600);}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+
+function toggleHPGroup(w, grpValue, grpLabel){
+  const node = getKBNode(); if(!node) return;
+  const grp = node.children.find(g=>String(g.value)===String(grpValue)||g.label===grpLabel);
+  if(!grp||!grp.children) return;
+  const arr = w==='cur'?S.curTopics:S.nxtTopics;
+  const allSel = grp.children.every(item=>arr.some(t=>t.value===item.value));
+  grp.children.forEach(item=>{
+    if(allSel){ const i=arr.findIndex(t=>t.value===item.value); if(i>-1) arr.splice(i,1); }
+    else { if(!arr.some(t=>t.value===item.value)) arr.push({value:item.value,label:item.label,group:grp.label}); }
+  });
+  // Refresh left panel badges
+  const leftEl = document.getElementById('hpgl-'+w);
+  if(leftEl) leftEl.querySelectorAll('.hpick-grp-item').forEach(el=>{
+    if(String(el.dataset.grp)===String(grpValue)){
+      const newSel = arr.filter(t=>t.group===grp.label).length;
+      const newAll = newSel===grp.children.length;
+      const chk = el.querySelector('.grp-chk');
+      if(chk){
+        chk.style.background = newAll?'var(--blue)':'var(--surface)';
+        chk.style.borderColor = newAll?'var(--blue)':'var(--border2)';
+        chk.innerHTML = newAll?'<svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 3.5-4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
+      }
+      const badge = el.querySelector('.hpick-grp-badge');
+      if(newSel>0&&!newAll){ if(!badge) el.insertAdjacentHTML('beforeend',`<span class="hpick-grp-badge">${newSel}</span>`); else badge.textContent=newSel; }
+      else if(badge) badge.remove();
+    }
+  });
+  renderHPItems(w, grp); renderHPPills(w); tick();
+}
+
+
+function exportPDF(){
+  const n=S.name||'___', g=S.grade||'___', sub=S.subject||'___';
+  const sugg=(document.getElementById('sSugg')?.value||'').trim();
+  const d=S.date||new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'});
+  const ml=S.mastery!==null?getML(S.mastery):null;
+  let hwItems=[];
+  if(S.useBook&&S.bkName){
+    const r=(S.bkStart||S.bkEnd)?`${S.bkStart}${S.bkEnd?'-'+S.bkEnd:''}${S.bkUnit}`:S.bkUnit;
+    hwItems.push(`完成《${S.bkName}》${r}`);
+  }
+  hwItems=[...hwItems,...S.hw];
+
+  const topicRows=S.curTopics.map((t,i)=>{
+    const nd=findKBNode(t.value);
+    const an=nd?.analysis||'';
+    return `<div class="tp-row"><span class="tp-tag">${t.label}</span>${an?`<span class="tp-an">${an}</span>`:''}</div>`;
+  }).join('');
+
+  const perfRows=S.tags.map(t=>{
+    const det=(S.tagDetails[t]||'').trim();
+    return `<div class="pf-row"><span class="pf-dot"></span><div><div class="pf-tag">${t}</div>${det?`<div class="pf-det">→ ${det}</div>`:''}</div></div>`;
+  }).join('');
+
+  const hwRows=hwItems.map((h,i)=>`<div class="hw-row"><span class="hw-n">${i+1}</span><span>${h}</span></div>`).join('');
+  const nxtTags=S.nxtTopics.map(t=>`<span class="nxt-tag">${t.label}</span>`).join('');
+
+  const masteryBlock=ml?`
+    <div class="mastery-block">
+      <div class="mastery-head" style="color:${ml.c}">掌握程度 ${S.mastery}%</div>
+      <div class="mastery-track"><div class="mastery-fill" style="width:${S.mastery}%;background:${ml.c}"></div></div>
+      <div class="mastery-desc">${ml.d}</div>
+    </div>`:'';
+
+  const win=window.open('','_blank','width=860,height=1000');
+  win.document.write(`<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>${n}同学·课后反馈报告</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:#eef2fb;padding:20px;color:#0f1e3b}
+.report{max-width:740px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(20,50,120,.13)}
+/* Hero */
+.hero{background:linear-gradient(135deg,#2558e8 0%,#3d85f7 55%,#0ea5a0 100%);padding:28px 32px 24px;color:#fff;position:relative}
+.hero-sub{font-size:12px;opacity:.75;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
+.hero h1{font-size:22px;font-weight:700;letter-spacing:.2px;margin-bottom:10px}
+.hero-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;opacity:.88}
+.hero-meta span{display:flex;align-items:center;gap:4px}
+.hero-badge{position:absolute;top:20px;right:28px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:5px 12px;font-size:11.5px;font-weight:600;letter-spacing:.5px}
+/* Section */
+.section{padding:18px 28px;border-bottom:1px solid #edf1f8}
+.section:last-child{border-bottom:none}
+.sec-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#2558e8;text-transform:uppercase;letter-spacing:.9px;margin-bottom:13px}
+.sec-title::before{content:'';width:3px;height:13px;background:#2558e8;border-radius:2px;flex-shrink:0}
+/* Topics */
+.tp-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.tp-tag{background:#ecf2ff;border:1px solid #c5d8ff;border-radius:20px;padding:3px 12px;font-size:12.5px;color:#2558e8;font-weight:600;white-space:nowrap;flex-shrink:0}
+.tp-an{font-size:12px;color:#4f6b96;line-height:1.75;padding-top:3px}
+/* Performance */
+.pf-row{display:flex;gap:9px;margin-bottom:7px;align-items:flex-start}
+.pf-dot{width:7px;height:7px;border-radius:50%;background:#2558e8;margin-top:6px;flex-shrink:0}
+.pf-tag{font-size:13px;color:#1a2f5e;font-weight:500}
+.pf-det{font-size:11.5px;color:#6b83a8;margin-top:2px;line-height:1.6}
+/* Mastery */
+.mastery-block{margin-top:12px;padding:12px 16px;background:#f4f8ff;border-radius:9px;border:1px solid #dce8ff}
+.mastery-head{font-size:13px;font-weight:700;margin-bottom:7px}
+.mastery-track{height:7px;background:#e0e8f5;border-radius:4px;overflow:hidden;margin-bottom:5px}
+.mastery-fill{height:100%;border-radius:4px;transition:width .4s ease}
+.mastery-desc{font-size:11.5px;color:#6b83a8}
+/* Suggestion */
+.sugg-box{background:linear-gradient(135deg,#f5f9ff,#f0fdf9);border:1px solid #d2e5ff;border-radius:10px;padding:16px 20px;font-size:13.5px;line-height:1.9;color:#0f1e3b;font-style:italic}
+/* Homework */
+.hw-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:7px;font-size:13px;color:#1a2f5e}
+.hw-n{width:22px;height:22px;background:#2558e8;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;flex-shrink:0;margin-top:1px}
+/* Next */
+.nxt-row{display:flex;flex-wrap:wrap;gap:7px}
+.nxt-tag{background:#f0fdf9;border:1px solid #99e4d9;border-radius:20px;padding:4px 13px;font-size:12.5px;color:#0d9488;font-weight:600}
+/* Empty state */
+.empty{color:#9cb0cc;font-size:12.5px;font-style:italic}
+/* Footer */
+.footer{background:#f5f8ff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#7b96be}
+@media print{
+  body{padding:0;background:#fff}
+  .report{box-shadow:none;border-radius:0}
+  @page{margin:15mm;size:A4}
+}
+</style></head><body>
+<div class="report">
+  <div class="hero">
+    <div class="hero-badge">课后反馈报告</div>
+    <div class="hero-sub">Post-Class Feedback</div>
+    <h1>${n}同学 · ${g}${sub}</h1>
+    <div class="hero-meta">
+      <span>📅 ${d}</span>
+      <span>🎓 ${g}${sub}</span>
+      ${S.curTopics.length?`<span>📖 ${S.curTopics.map(t=>t.label).join(' · ')}</span>`:''}
+    </div>
+  </div>
+
+  ${S.curTopics.length?`
+  <div class="section">
+    <div class="sec-title">📖 本节学习内容</div>
+    ${topicRows}
+  </div>`:`<div class="section"><div class="sec-title">📖 本节学习内容</div><div class="empty">（未填写）</div></div>`}
+
+  <div class="section">
+    <div class="sec-title">⭐ 课堂表现</div>
+    ${perfRows||'<div class="empty">（未填写）</div>'}
+    ${masteryBlock}
+  </div>
+
+  ${sugg?`
+  <div class="section">
+    <div class="sec-title">💬 老师建议</div>
+    <div class="sugg-box">${sugg}</div>
+  </div>`:''}
+
+  <div class="section">
+    <div class="sec-title">📝 课后作业</div>
+    ${hwRows||'<div class="empty">（未布置）</div>'}
+  </div>
+
+  ${S.nxtTopics.length?`
+  <div class="section">
+    <div class="sec-title">🗓️ 下节课计划</div>
+    <div class="nxt-row">${nxtTags}</div>
+  </div>`:''}
+
+  <div class="footer">
+    <span>📌 课下复习课堂笔记，整理完善学员笔记</span>
+    <span>⏰ 作业完成后群内提交</span>
+  </div>
+</div>
+</body></html>`);
+  win.document.close();
+  setTimeout(()=>win.print(), 600);
+}
+
+
+// Reposition open dropdowns on scroll/resize
+function repositionOpenDropdowns(){
+  const pairs = [
+    ['csd-grade','cst-grade'],['csd-subject','cst-subject'],
+    ['csd-tone','cst-tone'],['csd-hours','cst-hours'],
+    ['dp-popup','dp-trigger'],
+    ['hpdd-cur','hpt-cur'],['hpdd-nxt','hpt-nxt'],
+    ['intDDPopup','intDDTrigger'],
+  ];
+  pairs.forEach(([ddId, trId])=>{
+    const dd = document.getElementById(ddId);
+    const tr = document.getElementById(trId);
+    if(dd && tr && dd.classList.contains('open')){
+      positionFixed(dd, tr);
+    }
+  });
+}
+window.addEventListener('scroll', repositionOpenDropdowns, true);
+window.addEventListener('resize', repositionOpenDropdowns);
+
+
+// ── Log name multi-select ──
+S._logSelNames = [];
+
+function toggleLogNameDD(){
+  const dd = document.getElementById('logNameDD');
+  const tr = document.getElementById('logNameTrigger');
+  if(!dd) return;
+  if(dd.style.display==='none'){
+    dd.style.display='block';
+    tr.style.borderColor='var(--blue)';
+    // Position fixed
+    const rect=tr.getBoundingClientRect();
+    dd.style.top=(rect.bottom+3)+'px';
+    dd.style.left=rect.left+'px';
+    dd.style.width=Math.max(180, rect.width)+'px';
+    const names=[...new Set(S.history.map(r=>r.name).filter(Boolean))];
+    renderLogNameList(names);
+    setTimeout(()=>document.getElementById('logNameSearch')?.focus(),20);
+  } else {
+    closeLogNameDD();
+  }
+}
+function closeLogNameDD(){
+  const dd=document.getElementById('logNameDD');
+  const tr=document.getElementById('logNameTrigger');
+  if(dd) dd.style.display='none';
+  if(tr) tr.style.borderColor='';
+}
+function renderLogNameList(names, q=''){
+  const list=document.getElementById('logNameList');
+  if(!list) return;
+  const filtered=q?names.filter(n=>n.includes(q)):names;
+  list.innerHTML='';
+  // "全部" option
+  const allEl=document.createElement('div');
+  allEl.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border)';
+  const allSel=S._logSelNames.length===0;
+  allEl.innerHTML=`<span style="width:14px;height:14px;border-radius:3px;border:1.5px solid ${allSel?'var(--blue)':'var(--border2)'};background:${allSel?'var(--blue)':'transparent'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${allSel?'<svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M1.5 4.5l2 2 4-4" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span><span>全部学生</span>`;
+  allEl.onclick=()=>{ S._logSelNames=[]; updateLogNameLabel(); renderLog(); renderLogNameList(names,q); };
+  list.appendChild(allEl);
+  filtered.forEach(n=>{
+    const sel=S._logSelNames.includes(n);
+    const el=document.createElement('div');
+    el.style.cssText='display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);transition:background .1s';
+    el.innerHTML=`<span style="width:14px;height:14px;border-radius:3px;border:1.5px solid ${sel?'var(--blue)':'var(--border2)'};background:${sel?'var(--blue)':'transparent'};display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">${sel?'<svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M1.5 4.5l2 2 4-4" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</span><span>${n}</span>`;
+    el.onmouseover=()=>el.style.background='var(--surface2)';
+    el.onmouseout=()=>el.style.background='';
+    el.onclick=()=>{
+      const i=S._logSelNames.indexOf(n);
+      if(i>-1) S._logSelNames.splice(i,1); else S._logSelNames.push(n);
+      updateLogNameLabel(); renderLog();
+      renderLogNameList(names,document.getElementById('logNameSearch')?.value||'');
+    };
+    list.appendChild(el);
+  });
+  if(!filtered.length) list.innerHTML+='<div style="padding:12px;text-align:center;font-size:12px;color:var(--t4)">无匹配结果</div>';
+}
+function filterLogNames(q){
+  const names=[...new Set(S.history.map(r=>r.name).filter(Boolean))];
+  renderLogNameList(names, q);
+}
+function updateLogNameLabel(){
+  const label=document.getElementById('logNameLabel');
+  if(!label) return;
+  if(!S._logSelNames.length) label.textContent='全部学生';
+  else if(S._logSelNames.length===1) label.textContent=S._logSelNames[0];
+  else label.textContent=S._logSelNames[0]+' +'+(S._logSelNames.length-1)+'人';
+}
+// Close name DD when clicking outside
+document.addEventListener('click', e=>{
+  if(!e.target.closest('#logNameWrap')) closeLogNameDD();
+}, true);
+
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
